@@ -81,6 +81,7 @@ boussole = 20;                  // repère : boussole bouton Ø 20 (cote nominal
 niveau = [32, 7];               // repère : niveau à bulle 32 × 7, couché selon X (cote nominale)
 reperes_x = [41, -25];          // centres de la boussole et du niveau, dans la bande du bas du champ
 jeu_repere = 0.15;
+reperes_hauteur = 116;          // objectif -> circuit pour placer les repères (cadrage nominal, cale de 3 mm)
 repere_profondeur = 2;          // creux des repères dans le dessus du socle                // la boutonnière du pion 2 laisse ±2 mm selon X
 socle_min = [158, 120];         // [grand côté, petit côté] : couvre le champ jusqu'à objectif_carte = 126 (poteau réimprimé plus haut)
 decalage_carte = [0, 0];        // [x, y] : décaler la carte sous l'objectif

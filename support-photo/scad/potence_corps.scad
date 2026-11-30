@@ -10,8 +10,19 @@ cuvette_y_min = min([for (c = cuvette_coins) c[1]]) - jeu_carte;
 logement = [[-socle_xy[0] / 2 - 1, cuvette_y_min - 2], [logement_x_max, socle_xy[1] / 2 + 1]];
 pions = [for (x = [5, -50]) [x, logement[0][1] + 2.5]];
 
-// Image réelle avec la cale nominale de 3 mm, sans marge : les repères doivent y être entiers.
-image_reelle_sol = champ_ref * (z_objectif + 3) / champ_ref_distance;
+   // pion 1 : trou rond ; pion 2 : boutonnière
+
+assert(socle_xy[0] >= champ_xy[0] && socle_xy[1] >= champ_xy[1], "le socle ne couvre pas le champ");
+assert(
+    vis_longueur >= plot_hauteur + plateau_epaisseur - jonction_lamage[1] + jonction_ecrou_profondeur + ecrou_epaisseur + 1,
+    "vis de jonction trop courte"
+);
+assert(x_montant - nervure[0] > champ_xy[0] / 2, "montant ou renforts dans le champ");
+assert(x_semelle - jeu_semelle > champ_xy[0] / 2, "semelle du poteau dans le champ");
+
+// Image réelle à la hauteur nominale (reperes_hauteur), sans marge : les repères doivent y être entiers.
+// Fixe : une correction de hauteur ne change que le poteau, pas le socle.
+image_reelle_sol = champ_ref * reperes_hauteur / champ_ref_distance;
 image_reelle = capteur_rotation == 90 ? [image_reelle_sol[1], image_reelle_sol[0]] : image_reelle_sol;
 reperes_y = (logement[0][1] - image_reelle[1] / 2) / 2;     // milieu de la bande du bas
 // demi-étendues des repères (objets nominaux) : boussole, niveau
@@ -21,15 +32,8 @@ for (i = [0, 1]) {
            && reperes_y - reperes_demi[i][1] >= -image_reelle[1] / 2,
            "repère hors de l'image (cale nominale de 3 mm)");
     assert(reperes_y + reperes_demi[i][1] + jeu_repere <= logement[0][1], "repère sur le logement du support");
-}   // pion 1 : trou rond ; pion 2 : boutonnière
+}
 
-assert(socle_xy[0] >= champ_xy[0] && socle_xy[1] >= champ_xy[1], "le socle ne couvre pas le champ");
-assert(
-    vis_longueur >= plot_hauteur + plateau_epaisseur - jonction_lamage[1] + jonction_ecrou_profondeur + ecrou_epaisseur + 1,
-    "vis de jonction trop courte"
-);
-assert(x_montant - nervure[0] > champ_xy[0] / 2, "montant ou renforts dans le champ");
-assert(x_semelle - jeu_semelle > champ_xy[0] / 2, "semelle du poteau dans le champ");
 assert(max([for (c = cuvette_coins) c[0]]) + jeu_carte + 2 <= logement_x_max - jeu_support,
        "logement trop étroit pour la cuvette de la V1c");
 assert(empreinte_profondeur < semelle_epaisseur && empreinte_profondeur <= socle_epaisseur - 8,
