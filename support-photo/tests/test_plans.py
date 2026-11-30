@@ -63,7 +63,7 @@ def poteau():
         ("creux", 11),
         ("cuvette_profondeur", 1.6),
         ("empreinte_profondeur", 5),
-        ("socle_epaisseur", 14),
+        ("socle_epaisseur", 16),
         ("empreinte_largeur", 44 + 2 * 0.2),
     ],
 )

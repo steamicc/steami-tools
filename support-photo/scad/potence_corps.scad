@@ -1,6 +1,15 @@
 // Socle, poteau (semelle + montant) et assemblage. Nécessite parametres.scad, tete.scad, carte.scad.
 
-assert(socle_epaisseur >= z_creux + fond_epaisseur, "creux sous la carte trop profond pour le socle");
+assert(support_epaisseur >= z_creux + 2, "creux sous la carte trop profond pour le support");
+assert(socle_epaisseur >= support_epaisseur + fond_epaisseur, "support trop épais pour le socle");
+
+// Logement du support interchangeable : ouvert côtés -X et +Y, bas à 2 mm sous la cuvette de la V1c.
+cuvette_coins = [for (p = [carte_bbox[0], carte_bbox[1], [carte_bbox[0][0], carte_bbox[1][1]], [carte_bbox[1][0], carte_bbox[0][1]]])
+    carte_point(p)];
+cuvette_y_min = min([for (c = cuvette_coins) c[1]]) - jeu_carte;
+logement = [[-socle_xy[0] / 2 - 1, cuvette_y_min - 2], [logement_x_max, socle_xy[1] / 2 + 1]];
+pions = [for (x = [5, -50]) [x, logement[0][1] + 2.5]];   // pion 1 : trou rond ; pion 2 : boutonnière
+
 assert(socle_xy[0] >= champ_xy[0] && socle_xy[1] >= champ_xy[1], "le socle ne couvre pas le champ");
 assert(
     vis_longueur >= plot_hauteur + plateau_epaisseur - jonction_lamage[1] + jonction_ecrou_profondeur + ecrou_epaisseur + 1,
@@ -8,6 +17,8 @@ assert(
 );
 assert(x_montant - nervure[0] > champ_xy[0] / 2, "montant ou renforts dans le champ");
 assert(x_semelle - jeu_semelle > champ_xy[0] / 2, "semelle du poteau dans le champ");
+assert(max([for (c = cuvette_coins) c[0]]) + jeu_carte + 2 <= logement_x_max - jeu_support,
+       "logement trop étroit pour la cuvette de la V1c");
 assert(empreinte_profondeur < semelle_epaisseur && empreinte_profondeur <= socle_epaisseur - 8,
        "empreinte de la semelle trop profonde");
 assert(
@@ -24,6 +35,10 @@ assert(
 assert(
     vis_pied_longueur >= z_ecrou_pied + ecrou_epaisseur + jeu_ecrou + 1 - z_tete_vis_pied,
     "vis du pied trop courte"
+);
+assert(
+    z_tete_vis_pied + vis_pied_longueur + 1 <= z_semelle - 1 + pied_trou_profondeur,
+    "trou du pied trop court pour la vis"
 );
 assert(
     z_tete_vis_pied + vis_pied_longueur + 2 < z_ecrou_jonction,
@@ -74,18 +89,42 @@ module montant() {
     }
 }
 
-module batterie_logement() {
-    translate([batterie_position[0], batterie_position[1], -(batterie[2] + 1)])
-        cube([batterie[0] + 2, batterie[1] + 2, batterie[2] + 2]);
-    // tunnel du fil, depuis le creux sous la carte
+module batterie_tunnel() {
+    // tunnel du fil, depuis le creux sous la carte (support) jusqu'à la poche (socle)
     translate([10, batterie_position[1] + batterie[1] / 2 + 1 - tunnel[0] / 2, -z_creux])
         cube([batterie_position[0] - 10 + 1, tunnel[0], tunnel[1]]);
 }
 
+module batterie_logement() {
+    translate([batterie_position[0], batterie_position[1], -(batterie[2] + 1)])
+        cube([batterie[0] + 2, batterie[1] + 2, batterie[2] + 2]);
+    batterie_tunnel();
+}
+
+// Support V1c « banc » : plaque du logement portant la cuvette de la carte, posée sur les pions.
+module support_v1c() {
+    x0 = -socle_xy[0] / 2;
+    y0 = logement[0][1] + jeu_support;
+    difference() {
+        translate([x0, y0, -support_epaisseur])
+            cube([logement_x_max - jeu_support - x0, socle_xy[1] / 2 - y0, support_epaisseur]);
+        cuvette();
+        batterie_tunnel();
+        // pion 1 : trou rond ; pion 2 : boutonnière selon X
+        for (i = [0, 1]) translate([pions[i][0], pions[i][1], -support_epaisseur - 1])
+            hull() for (dx = i == 0 ? [0] : [-boutonniere, boutonniere])
+                translate([dx, 0, 0]) cylinder(d = pion[0] + 2 * jeu_pion, h = pion[1] + 1.2);
+    }
+}
+
 module socle() {
+    // pions de placement du support, sur le fond du logement
+    for (p = pions) translate([p[0], p[1], -support_epaisseur - 0.01]) cylinder(d = pion[0], h = pion[1] + 0.01);
     difference() {
         socle_bloc();
-        cuvette();
+        // logement du support interchangeable
+        translate([logement[0][0], logement[0][1], -support_epaisseur])
+            cube([logement[1][0] - logement[0][0], logement[1][1] - logement[0][1], support_epaisseur + 1]);
         batterie_logement();
         // empreinte de la semelle du poteau
         translate([0, 0, z_semelle]) linear_extrude(empreinte_profondeur + 1) offset(r = jeu_semelle) semelle_2d();
@@ -101,9 +140,8 @@ module poteau() {
     difference() {
         montant();
         for (p = pied_vis) translate([p[0], p[1], 0]) {
-            // trou borgne jusqu'au bout de la vis + 1 mm
-            translate([0, 0, z_semelle - 1])
-                cylinder(d = trou_diametre, h = z_tete_vis_pied + vis_pied_longueur + 2 - z_semelle);
+            // trou borgne, de profondeur fixe : le poteau ne dépend pas de l'épaisseur du socle
+            translate([0, 0, z_semelle - 1]) cylinder(d = trou_diametre, h = pied_trou_profondeur);
             // écrou captif, glissé depuis la face latérale la plus proche avant la pose
             translate([0, 0, z_ecrou_pied]) rotate(p[1] > patte_decalage ? 90 : -90)
                 ecrou_balaye(ecrou_plats + jeu_ecrou, ecrou_epaisseur + jeu_ecrou);
@@ -117,6 +155,7 @@ module bras() {
 
 module potence() {
     socle();
+    support_v1c();
     poteau();
     bras();
 }

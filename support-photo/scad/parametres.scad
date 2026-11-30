@@ -70,7 +70,13 @@ carte_dessous = 8.4;            // sous la carte : buzzer 3 mm (V1c), connecteur
 jeu_carte = 0.3;
 rebord = 2.5;                   // largeur d'appui du circuit
 fond_epaisseur = 3;
-socle_epaisseur = 14;           // >= pcb + composants + 1 + fond
+socle_epaisseur = 16;           // fond_epaisseur sous le support interchangeable
+support_epaisseur = 13;         // support de carte : creux de 11 mm + 2 mm de fond
+jeu_support = 0.2;              // entre le support et les parois du logement
+logement_x_max = 44;            // paroi du logement côté poteau ; ouvert côtés -X et +Y
+pion = [4, 3];                  // pions de placement : diamètre, hauteur (imprimés avec le socle)
+jeu_pion = 0.2;
+boutonniere = 2;                // la boutonnière du pion 2 laisse ±2 mm selon X
 socle_min = [158, 120];         // [grand côté, petit côté] : couvre le champ jusqu'à objectif_carte = 126 (poteau réimprimé plus haut)
 decalage_carte = [0, 0];        // [x, y] : décaler la carte sous l'objectif
 doigt_rayon = 9;                // encoches pour saisir la carte
@@ -93,6 +99,7 @@ vis_pied_longueur = 25;         // M5 × 25 par le dessous du socle, comme les a
 pied_lamage = [10, 6];          // diamètre, profondeur des lamages sous le socle (tête de 5 mm + affaissement du pont)
 pied_vis_ecart = 10;            // vis à ±10 mm de l'axe de la patte (Y)
 pied_vis_recul = [5.5, 6.5];    // rangées de vis : depuis la face avant, depuis la face arrière du montant
+pied_trou_profondeur = 24;      // trou borgne des vis du pied, depuis 1 mm sous la semelle (poteau du premier tirage)
 ecrou_pied_hauteur = 3;         // matière sous l'écrou, dans la semelle
 semelle_chanfrein = 0.5;        // chanfrein du dessous de la semelle (pied d'éléphant)
 

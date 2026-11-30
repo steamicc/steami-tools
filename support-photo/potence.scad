@@ -18,6 +18,30 @@ if (piece == "gabarit" || piece == "bras") {
 } else if (piece == "socle") {
     // socle, dessus vers le haut
     translate([0, 0, socle_epaisseur]) socle();
+} else if (piece == "support_v1c") {
+    // support de la V1c, dessous à plat
+    translate([0, 0, support_epaisseur]) support_v1c();
+} else if (piece == "controle_support") {
+    // support posé sur ses pions : ne touche pas le socle
+    intersection() {
+        socle();
+        support_v1c();
+    }
+} else if (piece == "controle_jeu_support") {
+    // support décalé de decalage_controle : touche une paroi ou un pion si le calage est réel
+    intersection() {
+        socle();
+        translate(decalage_controle) support_v1c();
+    }
+} else if (piece == "controle_tunnel") {
+    // tunnel du fil de batterie : rien ne l'obstrue, ni le socle ni le support
+    intersection() {
+        union() {
+            socle();
+            support_v1c();
+        }
+        batterie_tunnel();
+    }
 } else if (piece == "poteau") {
     // poteau debout sur sa semelle
     translate([0, 0, empreinte_profondeur]) poteau();
@@ -155,14 +179,14 @@ if (piece == "gabarit" || piece == "bras") {
     }
 } else if (piece == "controle_grove") {
     intersection() {
-        socle();
+        union() { socle(); support_v1c(); }
         repere_carte() for (sx = [-1, 1])
             translate([sx > 0 ? grove_gerber[0][0] : -grove_gerber[1][0], grove_gerber[0][1], -(pcb_epaisseur + 7)])
                 cube([grove_gerber[1][0] - grove_gerber[0][0], grove_gerber[1][1] - grove_gerber[0][1], 7 - 0.01]);
     }
 } else if (piece == "controle_usb") {
     intersection() {
-        socle();
+        union() { socle(); support_v1c(); }
         repere_carte() rotate(usb_angle) translate([-5, usb_rayon_depart + 1, -6.5]) cube([10, 20, 6.5]);
     }
 } else if (piece == "controle_dessous_patte") {
