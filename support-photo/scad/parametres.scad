@@ -10,25 +10,28 @@ objectif_carte = 116;   // face vitrée de l'objectif -> dessus du circuit, avec
 marge_cale = 3;         // la potence est dessinée plus basse d'autant ; la cale nominale la compense
 cale_epaisseur = 0;     // cale glissée sous la tête (0 à 5 mm) : sert au calcul de la vis
 
-// --- Tête de la caméra ---------------------------------------------------
-tete_longueur = 111;
-tete_largeur = 55;
-tete_epaisseur = 22.5;           // photo de profil avec règle posée dessus (2e mesure)
-tete_rayon = 27.5;              // bout arrondi, opposé à la patte
-objectif_depuis_bout = 26;      // centre de l'objectif -> bout arrondi
-anneau_diametre = 52;
-anneau_saillie = 7;             // l'anneau dépasse sous la face du corps
+// --- Tête de la caméra (pied à coulisse, 2026-11-30) ----------------------
+tete_longueur = 100.06;
+tete_largeur = 49.76;
+tete_epaisseur = 17.08;         // corps seul, sans l'anneau
+tete_rayon = tete_largeur / 2;  // bout arrondi, opposé à la patte
+objectif_depuis_bout = tete_rayon; // choix : anneau concentrique au bout arrondi (photo du dessous)
+anneau_diametre = 47.74;
+anneau_saillie = 23.87 - 17.08; // l'anneau dépasse sous la face du corps (corps + anneau - corps)
 ouverture_anneau = anneau_diametre + 3;
 
-// --- Patte de fixation ---------------------------------------------------
-patte_largeur = 18;
-patte_longueur = 45;
-patte_epaisseur = 7.5;          // partie percée, affleure la face des boutons
-patte_decalage = 2.5;           // décalage de l'axe de la patte, vers +Y
-trou_depuis_bout = 12;
+// --- Patte de fixation (pied à coulisse, 2026-11-30) ---------------------
+patte_largeur = 16.39;
+patte_longueur = 40.76;         // depuis le corps
+patte_epaisseur = 7.48;         // partie percée, affleure la face des boutons
+patte_decalage = 0;             // choix : patte centrée sur le corps (photo du dessous)
+patte_lamage = 4.5;             // profondeur du lamage (Ø 8,8) : la vis ne serre que le reste de la patte
 trou_diametre = 5.5;
+trou_depuis_bout = 5.02 + trou_diametre / 2; // bord du trou à 5,02 du bout libre ; Ø du trou de patte non mesuré
 cable_passage = 12;             // largeur du passage du câble dans le pont du plateau
-fenetre_patte = 23;             // partie épaisse de la patte (fenêtre du câble), depuis le corps
+fenetre_patte = 20.18;          // partie épaisse de la patte (fenêtre du câble), depuis le corps
+patte_epaisseur_fenetre = 16.84; // épaisseur de cette partie : elle passe à 0,24 mm du plateau sans cale
+jeu_sous_patte = 1;             // plateau creusé sous cette partie
 reglage_patte = 1.5;            // trou de patte oblong : ±1,5 mm selon X
 jeu_fenetre = 1.5;              // jeu entre la partie épaisse de la patte et le plot
 
@@ -75,7 +78,7 @@ doigt_gerber = [24.1, -40];     // bord de la carte (repère Gerber), symétriqu
 usb_profondeur = 7.5;            // fiche USB-C branchée sous le circuit
 usb_rayon_depart = 26;          // depuis le centre du bout arrondi (repère Gerber)
 grove_gerber = [[14, -21], [34, -3]]; // V1b : connecteurs Grove sous la carte, [|x| min, y min], [|x| max, y max] (repère Gerber)
-batterie_position = [58, 30];   // coin de la poche (x, y), hors champ
+batterie_position = [58, -52];  // coin de la poche (x, y), hors champ, du côté du connecteur micro:bit (sortie du fil)
 tunnel = [8, 6];                // largeur, hauteur du tunnel du fil de batterie
 nervure = [30, 40, 5];          // longueur, hauteur, épaisseur des renforts du montant
 jonction_lamage = [10, 10];     // diamètre, profondeur du lamage des vis de jonction
@@ -92,6 +95,20 @@ pied_vis_ecart = 10;            // vis à ±10 mm de l'axe de la patte (Y)
 pied_vis_recul = [5.5, 6.5];    // rangées de vis : depuis la face avant, depuis la face arrière du montant
 ecrou_pied_hauteur = 3;         // matière sous l'écrou, dans la semelle
 semelle_chanfrein = 0.5;        // chanfrein du dessous de la semelle (pied d'éléphant)
+
+// --- Pince SWD sur J8 (pied à coulisse, 2026-11-30) ----------------------
+j8_gerber = [-22.57, -34.47];   // centre de J8 (pick and place de la V1c, repère Gerber)
+j8_angle = 84;                  // rotation de J8 : la rangée de pastilles longe le bord de la carte
+pince = [60.63, 16.22, 21.19];  // pince pogo fermée : longueur, largeur, épaisseur fermée sur la carte
+pince_machoire = 5.24;          // mâchoire du bas, sous le circuit
+pince_bout = 3;                 // estimation : bout des mâchoires au-delà de J8, vers l'intérieur de la carte
+jeu_pince = 1;
+
+// --- Jacdac (pied à coulisse, 2026-11-30) --------------------------------
+jacdac_gerber = [[26.233, 0], [-26.2325, 0]]; // J6, J5 (pick and place de la V1c, repère Gerber)
+jacdac = [14.15, 9.53, 5.03];   // connecteur : longueur jusqu'au câble, largeur, épaisseur
+jacdac_recouvrement = 4;        // estimation : longueur du connecteur engagée sur la carte
+jeu_jacdac = 1;
 
 // --- Champ de la caméra -------------------------------------------------
 champ_ref = [140.6, 105.4];     // mesuré à champ_ref_distance de l'objectif

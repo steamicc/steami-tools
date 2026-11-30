@@ -9,16 +9,16 @@ bout arrondi, vu de dessus.
 | Valeur | Mesure | Source | Date |
 |---|---|---|---|
 | Champ de la caméra | 140,6 × 105,4 mm, objectif à ~120 mm de la table (23,2 px/mm à 3264 × 2448) | capture d'une règle, graduations analysées | 2026-11-27 |
-| Corps de la tête | ~111 × 55 mm, bout arrondi rayon ~27,5 mm | photos dessus et dessous avec règle | 2026-11-27 |
-| Épaisseur du corps | ~22,5 mm (`tete_epaisseur`) ; une 1re estimation donnait 19,5 mm | 2e photo de profil, règle posée sur la tête (21,9 px/mm) | 2026-11-27 |
-| Objectif | dans l'axe, à ~26 mm du bout arrondi, ~85 mm du bord côté patte | photo du dessous | 2026-11-27 |
-| Anneau lumineux | Ø ~52 mm, dépasse de ~7 mm sous le corps | photos dessous et profil | 2026-11-27 |
-| Patte | ~18 × 45 mm, affleure la face des boutons ; ~7,5 mm d'épaisseur à l'endroit du trou (`patte_epaisseur`), ~16,7 mm sur les 23 premiers mm depuis le corps, où passe le câble (`fenetre_patte`) | 2e photo de profil avec règle | 2026-11-27 |
-| Décalage de la patte | ~2,5 mm vers la gauche, vu côté boutons patte en haut (`patte_decalage = 2.5`, vers +Y du repère de la potence) | photos dessus et dessous | 2026-11-27 |
-| Trou de la patte | Ø ~5,5 mm, lamé Ø ~10 mm, centre à ~12 mm du bout | photo du dessus | 2026-11-27 |
-| Vis d'origine | M5 × 12, tête cylindrique fendue Ø ~8,5–9 mm | photo avec règle | 2026-11-27 |
+| Corps de la tête | 100,06 × 49,76 mm, bout arrondi de rayon 24,88 (demi-largeur) ; une estimation sur photo donnait ~111 × 55 | pied à coulisse | 2026-11-30 |
+| Épaisseur du corps | 17,08 mm sans l'anneau (`tete_epaisseur`) ; les photos donnaient 22,5, d'où un plot 5,4 mm trop haut au premier tirage | pied à coulisse | 2026-11-30 |
+| Objectif | au centre du bout arrondi, à 24,88 mm du bout (choix : l'anneau paraît concentrique au bout arrondi sur la photo du dessous, non mesuré) | photo du dessous | 2026-11-30 |
+| Anneau lumineux | Ø 47,74 mm ; 23,87 mm corps et anneau compris, soit 6,79 mm sous le corps | pied à coulisse | 2026-11-30 |
+| Patte | 16,39 × 40,76 mm depuis le corps ; 7,48 mm d'épaisseur à l'endroit du trou (`patte_epaisseur`) ; 16,84 mm d'épaisseur sur les 20,18 premiers mm depuis le corps, où passe le câble (`fenetre_patte`) | pied à coulisse | 2026-11-30 |
+| Décalage de la patte | aucun : la patte est centrée sur le corps (`patte_decalage = 0`, choix) ; au premier tirage, prévu à 2,5 mm, elle tombait 2,5 mm à côté du plot | photo du dessous, premier tirage | 2026-11-30 |
+| Trou de la patte | lamage Ø 8,8 mm, 4,5 mm de profondeur (`patte_lamage`) ; bord du trou à 5,02 mm du bout libre ; Ø du trou non mesuré, pris à 5,5 (centre à 7,77 mm du bout) | pied à coulisse | 2026-11-30 |
+| Vis d'origine | M5 × 12 (15,15 mm hors tout), tête cylindrique fendue : suffit sans cale grâce au lamage | pied à coulisse | 2026-11-30 |
 | Sens du capteur | grand côté de l'image perpendiculaire à l'axe de la tête : `capteur_rotation = 90` (le grand côté du champ suit Y) | capture avec une gomme posée côté patte : elle apparaît sur un grand côté | 2026-11-27 |
-| Carte dans l'image | bout arrondi vers −Y, connecteur micro:bit vers +Y (Gerber tourné de 180°) | choix : même sens que les captures actuelles | 2026-11-27 |
+| Carte dans l'image | carte posée bout arrondi vers +Y et connecteur micro:bit vers −Y (Gerber non tourné, `carte_rotation = 0`) : J8 est du côté opposé au poteau ; la capture retourne l'image (`hflip,vflip`), qui garde le sens des captures précédentes | choix de l'utilisateur (pince SWD sur J8) | 2026-11-30 |
 | Fiche USB-C | à ~16° de l'axe +Y du Gerber, vers −X du Gerber (`usb_angle = 16`) ; passage de 14 mm (`usb_largeur`) | capture règle + carte | 2026-11-27 |
 | Fil de batterie | sort sous la carte, côté connecteur micro:bit ; longueur 13 cm | captures et utilisateur | 2026-11-27 |
 | Batterie LiPo | ~40 × 20 × 10 mm (`batterie = [40, 20, 10]`) | utilisateur | 2026-11-27 |

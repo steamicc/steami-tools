@@ -5,7 +5,7 @@
 
 assert(bord_hauteur - cale_epaisseur >= 4, "bord trop bas : la cale ne laisse pas 4 mm de bord autour de la tête");
 assert(
-    vis_longueur >= patte_epaisseur + cale_epaisseur + ecrou_profondeur + ecrou_epaisseur + 1,
+    vis_longueur >= patte_epaisseur - patte_lamage + cale_epaisseur + ecrou_profondeur + ecrou_epaisseur + 1,
     "vis trop courte : elle doit dépasser de l'écrou d'au moins 1 mm"
 );
 
@@ -48,6 +48,10 @@ module empreinte_tete() {
             // plot sous la patte
             translate([0, 0, z_bas]) linear_extrude(z_plot - z_bas) plot_2d();
         }
+        // plateau creusé sous la partie épaisse de la patte (jeu_sous_patte au moins, même sans cale)
+        translate([x_bord_patte, patte_decalage - patte_largeur / 2 - jeu_tete,
+                   z_appui_tete + tete_epaisseur - patte_epaisseur_fenetre - jeu_sous_patte])
+            cube([fenetre_patte + jeu_fenetre, patte_largeur + 2 * jeu_tete, jeu_sous_patte + 1]);
         // ouverture de l'anneau lumineux
         translate([0, 0, z_bas - 1]) cylinder(d = ouverture_anneau, h = plateau_epaisseur + 2);
         // passage du câble : bord ouvert au droit de la patte

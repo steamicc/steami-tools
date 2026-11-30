@@ -10,7 +10,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from openscad import ErreurOpenSCAD, bbox, rendre  # noqa: E402
 
 PLATEAU_EPAISSEUR = 5
-PATTE_HAUTEUR_PLOT = 22.5 - 7.5  # tete_epaisseur - patte_epaisseur
+PATTE_HAUTEUR_PLOT = 17.08 - 7.48  # tete_epaisseur - patte_epaisseur (pied à coulisse, 2026-11-30)
+TETE_LARGEUR = 49.76
+TETE_RAYON = TETE_LARGEUR / 2  # objectif au centre du bout arrondi
+JEU_TETE = 0.5
+BORD_EPAISSEUR = 2.4
 
 
 @pytest.fixture(scope="module")
@@ -24,8 +28,15 @@ def test_gabarit_se_rend(boite):
 
 def test_gabarit_couvre_la_tete(boite):
     (xmin, ymin, _), (xmax, ymax, _) = boite
-    assert xmin <= -26.5 and xmax >= 130.5
-    assert ymin <= -28 and ymax >= 28
+    assert xmin <= -(TETE_RAYON + JEU_TETE) and xmax >= 118.3
+    assert ymin <= -(TETE_LARGEUR / 2 + JEU_TETE) and ymax >= TETE_LARGEUR / 2 + JEU_TETE
+
+
+def test_logement_tete_aux_cotes_mesurees(boite):
+    # bords de 2,4 mm autour du corps mesuré, avec 0,5 mm de jeu
+    (xmin, ymin, _), (_, ymax, _) = boite
+    assert ymax - ymin == pytest.approx(TETE_LARGEUR + 2 * (JEU_TETE + BORD_EPAISSEUR), abs=0.05)
+    assert xmin == pytest.approx(-(TETE_RAYON + JEU_TETE + BORD_EPAISSEUR), abs=0.05)
 
 
 def test_gabarit_mince(boite):
@@ -35,8 +46,13 @@ def test_gabarit_mince(boite):
 
 
 def test_assert_vis():
-    with pytest.raises(ErreurOpenSCAD, match="Assertion"):
-        rendre("gabarit", vis_longueur=12)
+    with pytest.raises(ErreurOpenSCAD, match="vis trop courte"):
+        rendre("gabarit", vis_longueur=10)
+
+
+def test_vis_de_14_suffit_grace_au_lamage():
+    # la tête de vis descend de 4,5 mm dans le lamage : elle ne serre que 3 mm de patte
+    rendre("gabarit", vis_longueur=14)
 
 
 def test_passage_du_cable_ouvert():
@@ -80,3 +96,11 @@ def test_trou_de_patte_oblong():
     from openscad import est_vide
 
     assert est_vide("controle_trou_patte")
+
+
+def test_jeu_sous_la_partie_epaisse_de_la_patte():
+    # sans cale, la partie épaisse de la patte (16,84 mm) passe à 0,24 mm du plateau :
+    # le plateau est creusé pour lui laisser au moins 1 mm
+    from openscad import est_vide
+
+    assert est_vide("controle_dessous_patte")
