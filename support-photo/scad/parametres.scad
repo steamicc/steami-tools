@@ -30,6 +30,8 @@ trou_diametre = 5.5;
 trou_depuis_bout = 5.02 + trou_diametre / 2; // bord du trou à 5,02 du bout libre ; Ø du trou de patte non mesuré
 cable_passage = 12;             // largeur du passage du câble dans le pont du plateau
 fenetre_patte = 20.18;          // partie épaisse de la patte (fenêtre du câble), depuis le corps
+patte_epaisseur_fenetre = 16.84; // épaisseur de cette partie : elle passe à 0,24 mm du plateau sans cale
+jeu_sous_patte = 1;             // plateau creusé sous cette partie
 reglage_patte = 1.5;            // trou de patte oblong : ±1,5 mm selon X
 jeu_fenetre = 1.5;              // jeu entre la partie épaisse de la patte et le plot
 
@@ -76,7 +78,7 @@ doigt_gerber = [24.1, -40];     // bord de la carte (repère Gerber), symétriqu
 usb_profondeur = 7.5;            // fiche USB-C branchée sous le circuit
 usb_rayon_depart = 26;          // depuis le centre du bout arrondi (repère Gerber)
 grove_gerber = [[14, -21], [34, -3]]; // V1b : connecteurs Grove sous la carte, [|x| min, y min], [|x| max, y max] (repère Gerber)
-batterie_position = [58, 30];   // coin de la poche (x, y), hors champ
+batterie_position = [58, -52];  // coin de la poche (x, y), hors champ, du côté du connecteur micro:bit (sortie du fil)
 tunnel = [8, 6];                // largeur, hauteur du tunnel du fil de batterie
 nervure = [30, 40, 5];          // longueur, hauteur, épaisseur des renforts du montant
 jonction_lamage = [10, 10];     // diamètre, profondeur du lamage des vis de jonction

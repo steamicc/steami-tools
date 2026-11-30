@@ -157,3 +157,9 @@ def test_pince_sur_j8():
 def test_connecteurs_jacdac():
     # câble Jacdac branché sur J5 et J6, carte posée : le connecteur ne touche aucune pièce
     assert est_vide("controle_jacdac")
+
+
+def test_fil_de_batterie_trop_court():
+    # le fil (13 cm) sort sous la carte côté connecteur micro:bit : le tunnel doit partir de ce bout
+    with pytest.raises(ErreurOpenSCAD, match="fil de batterie"):
+        rendre("socle", batterie_position=[58, 30])

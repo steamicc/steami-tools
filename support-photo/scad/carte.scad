@@ -10,6 +10,10 @@ module repere_carte() {
     translate(decalage_carte) rotate(carte_rotation) translate(-carte_centre) children();
 }
 
+// Point du repère du Gerber exprimé dans le repère de la potence (comme repere_carte()).
+function carte_point(p) = let(q = p - carte_centre, a = carte_rotation)
+    decalage_carte + [q[0] * cos(a) - q[1] * sin(a), q[0] * sin(a) + q[1] * cos(a)];
+
 module carte_2d() {
     repere_carte() polygon(carte_contour);
 }

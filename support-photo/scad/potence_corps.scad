@@ -12,8 +12,14 @@ assert(empreinte_profondeur < semelle_epaisseur && empreinte_profondeur <= socle
        "empreinte de la semelle trop profonde");
 assert(
     patte_decalage + jonction_largeur / 2 + jeu_semelle + 2 <= batterie_position[1]
+        || batterie_position[1] + batterie[1] + 2 + 2 <= patte_decalage - jonction_largeur / 2 - jeu_semelle
         || x_semelle - jeu_semelle - 2 >= batterie_position[0] + batterie[0] + 2,
     "empreinte de la semelle sur la poche de batterie"
+);
+// le fil de batterie (13 cm) sort sous la carte au bout du connecteur micro:bit : l'entrée du tunnel doit en être proche
+assert(
+    norm([10, batterie_position[1] + batterie[1] / 2 + 1] - carte_point([0, carte_bbox[0][1]])) <= 25,
+    "fil de batterie trop court : le tunnel ne part pas du bout micro:bit de la carte"
 );
 assert(
     vis_pied_longueur >= z_ecrou_pied + ecrou_epaisseur + jeu_ecrou + 1 - z_tete_vis_pied,

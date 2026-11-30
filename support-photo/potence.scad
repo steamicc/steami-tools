@@ -165,6 +165,14 @@ if (piece == "gabarit" || piece == "bras") {
         socle();
         repere_carte() rotate(usb_angle) translate([-5, usb_rayon_depart + 1, -6.5]) cube([10, 20, 6.5]);
     }
+} else if (piece == "controle_dessous_patte") {
+    // jeu_sous_patte sous la partie épaisse de la patte, sans cale : doit être vide
+    intersection() {
+        empreinte_tete();
+        translate([x_bord_patte, patte_decalage - patte_largeur / 2,
+                   z_appui_tete + tete_epaisseur - patte_epaisseur_fenetre - jeu_sous_patte])
+            cube([fenetre_patte, patte_largeur, jeu_sous_patte]);
+    }
 } else if (piece == "controle_pince") {
     // pince pogo de la ST-Link fermée sur J8, carte posée : doit être vide
     intersection() {

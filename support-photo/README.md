@@ -127,9 +127,11 @@ ffmpeg -f v4l2 -input_format mjpeg -video_size 3264x2448 -i /dev/video4 \
 ```
 
 Le grand côté de l'image suit la carte. Le bout arrondi de la carte apparaît
-à droite. La carte est posée tournée de 180° dans le socle pour que la pince
-SWD atteigne J8 du côté opposé au poteau : `hflip,vflip` remet l'image à
-l'endroit.
+à droite. Depuis le 2026-11-30, la carte est posée dans l'autre sens qu'au
+premier tirage (retournée à plat de 180°) pour que la pince SWD atteigne J8
+du côté opposé au poteau : `hflip,vflip` remet l'image dans le sens des
+captures précédentes. La poche de la batterie a suivi : elle est du côté du
+connecteur micro:bit, d'où sort le fil.
 
 ## Flasher en SWD, carte posée
 

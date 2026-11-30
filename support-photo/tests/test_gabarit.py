@@ -96,3 +96,11 @@ def test_trou_de_patte_oblong():
     from openscad import est_vide
 
     assert est_vide("controle_trou_patte")
+
+
+def test_jeu_sous_la_partie_epaisse_de_la_patte():
+    # sans cale, la partie épaisse de la patte (16,84 mm) passe à 0,24 mm du plateau :
+    # le plateau est creusé pour lui laisser au moins 1 mm
+    from openscad import est_vide
+
+    assert est_vide("controle_dessous_patte")

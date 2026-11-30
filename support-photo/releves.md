@@ -18,7 +18,7 @@ bout arrondi, vu de dessus.
 | Trou de la patte | lamage Ø 8,8 mm, 4,5 mm de profondeur (`patte_lamage`) ; bord du trou à 5,02 mm du bout libre ; Ø du trou non mesuré, pris à 5,5 (centre à 7,77 mm du bout) | pied à coulisse | 2026-11-30 |
 | Vis d'origine | M5 × 12 (15,15 mm hors tout), tête cylindrique fendue : suffit sans cale grâce au lamage | pied à coulisse | 2026-11-30 |
 | Sens du capteur | grand côté de l'image perpendiculaire à l'axe de la tête : `capteur_rotation = 90` (le grand côté du champ suit Y) | capture avec une gomme posée côté patte : elle apparaît sur un grand côté | 2026-11-27 |
-| Carte dans l'image | bout arrondi vers −Y, connecteur micro:bit vers +Y (Gerber tourné de 180°) | choix : même sens que les captures actuelles | 2026-11-27 |
+| Carte dans l'image | carte posée bout arrondi vers +Y et connecteur micro:bit vers −Y (Gerber non tourné, `carte_rotation = 0`) : J8 est du côté opposé au poteau ; la capture retourne l'image (`hflip,vflip`), qui garde le sens des captures précédentes | choix de l'utilisateur (pince SWD sur J8) | 2026-11-30 |
 | Fiche USB-C | à ~16° de l'axe +Y du Gerber, vers −X du Gerber (`usb_angle = 16`) ; passage de 14 mm (`usb_largeur`) | capture règle + carte | 2026-11-27 |
 | Fil de batterie | sort sous la carte, côté connecteur micro:bit ; longueur 13 cm | captures et utilisateur | 2026-11-27 |
 | Batterie LiPo | ~40 × 20 × 10 mm (`batterie = [40, 20, 10]`) | utilisateur | 2026-11-27 |
