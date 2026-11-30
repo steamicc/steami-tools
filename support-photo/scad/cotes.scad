@@ -63,7 +63,7 @@ module cote_diametre(centre, d, angle, nom) {
     trait(a, b);
     fleche(a, -u);
     fleche(b, u);
-    texte_le_long(centre + n * 0.8, u, n, str("Ø ", texte_cote(d)));
+    texte_le_long(centre - u * d / 4 + n * 0.8, u, n, str("Ø ", texte_cote(d)));
 }
 
 // Trait de contour (bande d'épaisseur e) d'une forme 2D.
@@ -76,4 +76,11 @@ module contour(e = 0.3) {
 
 module titre(p, t, taille = 5) {
     translate(p) text(t, size = taille, font = police, halign = "left", valign = "baseline");
+}
+
+// Repère de l'axe optique : croix et mention.
+module axe_optique(p = [0, 0], l = 6) {
+    trait(p - [l, 0], p + [l, 0]);
+    trait(p - [0, l], p + [0, l]);
+    translate(p + [1, 1]) text("axe optique", size = 2.2, font = police, halign = "left", valign = "bottom");
 }

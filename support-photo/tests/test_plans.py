@@ -42,3 +42,58 @@ def test_plan_du_bras_non_vide(bras):
 def test_cotes_du_bras(bras, nom, attendu):
     _, cotes = bras
     assert cotes[nom][0] == pytest.approx(attendu, abs=0.01)
+
+
+@pytest.fixture(scope="module")
+def socle():
+    return rendre_plan("socle")
+
+
+@pytest.fixture(scope="module")
+def poteau():
+    return rendre_plan("poteau")
+
+
+@pytest.mark.parametrize(
+    ("nom", "attendu"),
+    [
+        ("rainure_j8", 16.22 + 2 * 1),
+        ("rainure_jacdac", 9.53 + 2 * 1),
+        ("rainure_usb", 14),
+        ("creux", 11),
+        ("cuvette_profondeur", 1.6),
+        ("empreinte_profondeur", 5),
+        ("socle_epaisseur", 14),
+        ("empreinte_largeur", 44 + 2 * 0.2),
+    ],
+)
+def test_cotes_du_socle(socle, nom, attendu):
+    _, cotes = socle
+    assert cotes[nom][0] == pytest.approx(attendu, abs=0.01)
+
+
+@pytest.mark.parametrize(
+    ("nom", "attendu"),
+    [
+        ("semelle_largeur", 44),
+        ("semelle_epaisseur", 8),
+        ("jonction_entraxe", 30),
+        ("vis_pied_entraxe_y", 20),
+    ],
+)
+def test_cotes_du_poteau(poteau, nom, attendu):
+    _, cotes = poteau
+    assert cotes[nom][0] == pytest.approx(attendu, abs=0.01)
+
+
+@pytest.mark.parametrize("plan", ["bras", "socle", "poteau"])
+def test_svg_a_jour(plan, tmp_path):
+    # les SVG versionnés dans plans/ doivent être régénérés après toute modification du modèle :
+    # python3 outils/plans.py
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "outils"))
+    import plans
+
+    regenere = plans.generer(plan, tmp_path)
+    versionne = Path(__file__).resolve().parents[1] / "plans" / f"{plan}.svg"
+    assert versionne.exists(), f"{versionne} manquant : lancer python3 outils/plans.py"
+    assert regenere.read_text() == versionne.read_text(), "plan périmé : lancer python3 outils/plans.py"
