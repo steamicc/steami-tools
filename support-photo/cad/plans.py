@@ -28,8 +28,11 @@ STYLE = Draft(font_size=3.0, font=POLICE, decimal_precision=2, display_units=Fal
 
 
 def texte_cote(v):
-    """Valeur en mm au centième, avec une virgule, sans zéros inutiles (50,76 ; 30 ; 9,6)."""
-    return f"{round(v, 2):.2f}".rstrip("0").rstrip(".").replace(".", ",")
+    """Valeur en mm au centième (arrondi au demi supérieur), avec une virgule, sans zéros inutiles."""
+    from decimal import ROUND_HALF_UP, Decimal
+
+    centieme = Decimal(repr(float(v))).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+    return f"{centieme:.2f}".rstrip("0").rstrip(".").replace(".", ",")
 
 
 def coupe_xy(piece, z):
@@ -56,12 +59,29 @@ class Plan:
         self.contours.append(Pos(dx, dy, 0) * forme)
 
     def cote(self, a, b, decalage, nom, dx=0, dy=0):
-        """Cote linéaire entre a et b, décalée de `decalage` du côté gauche de a -> b (droite si négatif)."""
+        """Cote linéaire entre a et b, décalée de `decalage` du côté gauche de a -> b (droite si négatif).
+
+        Le texte se lit toujours de gauche à droite ou de bas en haut. Une cote courte (< 8 mm) a son
+        texte reporté au-delà de la ligne de cote, pour ne pas chevaucher les flèches.
+        """
         longueur = math.dist(a, b)
         self.cotes[nom] = round(longueur, 2)
+        angle = math.degrees(math.atan2(b[1] - a[1], b[0] - a[0]))
+        if angle > 90 or angle <= -90:  # cote qui va vers la gauche ou vers le bas : on la retourne
+            a, b, decalage, angle = b, a, -decalage, angle - 180 if angle > 0 else angle + 180
         bord = [(a[0] + dx, a[1] + dy, 0), (b[0] + dx, b[1] + dy, 0)]
+        courte = longueur < 8
         # ExtensionLine décale du côté droit de a -> b pour un offset positif
-        self.annotations.append(ExtensionLine(border=bord, offset=-decalage, draft=STYLE, label=texte_cote(longueur)))
+        self.annotations.append(ExtensionLine(border=bord, offset=-decalage, draft=STYLE,
+                                              label=" " if courte else texte_cote(longueur)))
+        if courte:
+            u = ((b[0] - a[0]) / longueur, (b[1] - a[1]) / longueur)
+            gauche = (-u[1], u[0])
+            ecart = decalage + (3.5 if decalage >= 0 else -3.5)
+            x = (a[0] + b[0]) / 2 + dx + gauche[0] * ecart
+            y = (a[1] + b[1]) / 2 + dy + gauche[1] * ecart
+            texte = Text(texte_cote(longueur), font_size=STYLE.font_size, font=POLICE)
+            self.textes.append(Pos(x, y) * Rot(0, 0, angle) * texte)
 
     def diametre(self, centre, d, angle, nom, dx=0, dy=0, decalage=None):
         """Cote de diamètre reportée hors du cercle : cote linéaire entre deux points opposés, préfixe « Ø »."""
@@ -82,6 +102,15 @@ class Plan:
         self.annotations.append(Line((x, y - longueur), (x, y + longueur)))
         self.textes.append(Pos(x + 1, y + 1) * Text("axe optique", font_size=2.2, font=POLICE,
                                                     align=(Align.MIN, Align.MIN)))
+
+    def releve(self):
+        """Cotes et empreinte des coupes dessinées (aire et centre de chaque face), pour les tests."""
+        faces = []
+        for forme in self.contours:
+            for face in forme.faces():
+                c = face.center()
+                faces.append([round(face.area, 1), round(c.X, 2), round(c.Y, 2)])
+        return {"cotes": self.cotes, "contours": sorted(faces)}
 
     def ecrire(self, chemin):
         svg = ExportSVG(unit=Unit.MM, line_weight=0.3)
@@ -146,6 +175,8 @@ def plan_socle(p):
 
     # vue de dessus : coupe à 0,8 mm sous le dessus (logement, repères, empreinte, poche) et pions
     plan.contour(coupe_xy(piece, -0.8))
+    # bord du socle sous le logement et trous des vis du pied : coupe à 1 mm du dessous
+    plan.contour(coupe_xy(piece, -p.socle_epaisseur + 1))
     for x, y in p.pions:
         plan.contour(Pos(x, y) * Circle(p.pion[0] / 2))
     plan.titre(x0, y0 + 30, "Socle : vue de dessus (cotes en mm)")

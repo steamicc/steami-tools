@@ -1,9 +1,28 @@
 {
-  "poteau_hauteur": 119.79,
-  "semelle_epaisseur": 8.0,
-  "semelle_longueur": 54.48,
-  "semelle_largeur": 44.0,
-  "vis_pied_entraxe_y": 20.0,
-  "jonction_entraxe": 30.0,
-  "jonction_depuis_avant": 11.31
+  "cotes": {
+    "poteau_hauteur": 119.79,
+    "semelle_epaisseur": 8.0,
+    "semelle_longueur": 54.48,
+    "semelle_largeur": 44.0,
+    "vis_pied_entraxe_y": 20.0,
+    "jonction_entraxe": 30.0,
+    "jonction_depuis_avant": 11.31
+  },
+  "contours": [
+    [
+      844.9,
+      212.53,
+      97.0
+    ],
+    [
+      2301.2,
+      195.44,
+      22.0
+    ],
+    [
+      3365.0,
+      101.78,
+      49.8
+    ]
+  ]
 }

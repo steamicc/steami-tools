@@ -34,7 +34,10 @@ def pieces(p=PARAMS):
 
 def fond_blanc(svg):
     """Ajoute un fond blanc sur la boîte du viewBox : le plan reste lisible sur le thème sombre de GitHub."""
-    vue = re.search(r'viewBox="([-\d.e]+) ([-\d.e]+) ([-\d.e]+) ([-\d.e]+)"', svg)
+    nombre = r"([-+\d.eE]+)"
+    vue = re.search(rf'viewBox="\s*{nombre}\s+{nombre}\s+{nombre}\s+{nombre}\s*"', svg)
+    if vue is None:
+        raise ValueError("SVG sans viewBox lisible : impossible d'ajouter le fond blanc")
     x, y, largeur, hauteur = vue.groups()
     debut = svg.index(">", vue.end()) + 1
     return svg[:debut] + f'\n<rect x="{x}" y="{y}" width="{largeur}" height="{hauteur}" fill="white"/>' + svg[debut:]
@@ -44,10 +47,13 @@ def exporter_plans(dossier=RACINE / "plans", p=PARAMS):
     dossier.mkdir(parents=True, exist_ok=True)
     for nom, fabriquer in PLANS.items():
         plan = fabriquer(p)
-        chemin = dossier / f"{nom}.svg"
+        chemin, releve = dossier / f"{nom}.svg", dossier / f"{nom}.cotes.json"
+        texte = json.dumps(plan.releve(), indent=2, ensure_ascii=False) + "\n"
+        if chemin.exists() and releve.exists() and releve.read_text() == texte:
+            continue  # plan inchangé : l'ordre des chemins SVG varie d'un export à l'autre, on ne réécrit pas
         plan.ecrire(chemin)
         chemin.write_text(fond_blanc(chemin.read_text()))
-        (dossier / f"{nom}.cotes.json").write_text(json.dumps(plan.cotes, indent=2, ensure_ascii=False) + "\n")
+        releve.write_text(texte)
         print(chemin)
 
 
@@ -56,6 +62,9 @@ def exporter_step(dossier=RACINE / "step", p=PARAMS):
     for nom, fabriquer in pieces(p).items():
         chemin = dossier / f"{nom}.step"
         export_step(fabriquer(), str(chemin))
+        # horodatage fixe dans l'en-tête : un export sans changement de forme laisse le fichier identique
+        texte = re.sub(r"(FILE_NAME\('[^']*',)'[^']*'", r"\1'2000-01-01T00:00:00'", chemin.read_text(), count=1)
+        chemin.write_text(texte)
         print(chemin)
 
 
