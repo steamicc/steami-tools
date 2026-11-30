@@ -12,6 +12,8 @@ cadrage, et la carte se change en quelques secondes.
 - [Montage](#montage)
 - [Réglage de la hauteur](#réglage-de-la-hauteur)
 - [Prise de vue](#prise-de-vue)
+- [Flasher en SWD, carte posée](#flasher-en-swd-carte-posée)
+- [Câble Jacdac](#câble-jacdac)
 - [Modifier le modèle](#modifier-le-modèle)
 - [Tests](#tests)
 - [Essais des capteurs](#essais-des-capteurs)
@@ -33,7 +35,8 @@ La potence se compose de trois pièces assemblées une fois pour toutes :
   les bords du circuit sur un rebord.
   Le creux sous la carte loge les composants du dessous (buzzer de la
   V1c, connecteurs Grove de la V1b). Le
-  câble USB-C sort par une rainure. La batterie LiPo se range dans une poche
+  câble USB-C sort par une rainure. Deux autres rainures laissent brancher la
+  pince SWD sur J8 et un câble Jacdac sur J5 ou J6, carte posée. La batterie LiPo se range dans une poche
   hors du champ, et son fil passe par un tunnel.
 
 Le bras sert aussi de **gabarit d'essai** : l'imprimer en premier permet de
@@ -44,13 +47,21 @@ carte.
 
 Les cotes de la tête et de la carte, et leur origine, sont dans
 [`releves.md`](releves.md). La conception est décrite dans
-[`docs/superpowers/specs/2026-11-27-support-photo-design.md`](../docs/superpowers/specs/2026-11-27-support-photo-design.md).
+[`docs/superpowers/specs/2026-11-27-support-photo-design.md`](../docs/superpowers/specs/2026-11-27-support-photo-design.md),
+et les ajustements après le premier tirage (tête mesurée au pied à coulisse,
+pince SWD, Jacdac) dans
+[`docs/superpowers/specs/2026-11-30-potence-ajustements-design.md`](../docs/superpowers/specs/2026-11-30-potence-ajustements-design.md).
+Les pièces du premier tirage (avant le 2026-11-30) sont toutes à réimprimer :
+la tête réelle est plus petite que celle des premières cotes, et le poteau se
+rapproche de l'objectif avec elle.
 
 ## Matériel
 
 - 7 vis M5 × 25 à tête cylindrique : une pour la patte, deux pour fixer le
   bras sur le poteau, quatre pour fixer le poteau sur le socle ;
 - 7 écrous M5 ;
+- sans cale, la vis d'origine de la patte (M5 × 12) suffit : sa tête descend
+  de 4,5 mm dans le lamage de la patte ;
 - du filament **gris mat** pour le socle, qui sert de fond aux photos.
 
 ## Impression
@@ -65,8 +76,8 @@ Les cotes de la tête et de la carte, et leur origine, sont dans
 
 Les fentes des écrous et le tunnel de la batterie sont des ponts de moins de
 9 mm, les plafonds des lamages sous le socle des ponts de 10 mm (lamages de
-6 mm de profondeur pour des têtes de 5 mm). Le socle mesure environ 196 × 158 × 14 mm, le poteau environ
-56 × 44 × 120 mm.
+6 mm de profondeur pour des têtes de 5 mm). Le socle mesure environ 182 × 158 × 14 mm, le poteau environ
+55 × 44 × 120 mm.
 
 ## Montage
 
@@ -119,6 +130,21 @@ Le grand côté de l'image suit la carte. Le bout arrondi de la carte apparaît
 à droite. La carte est posée tournée de 180° dans le socle pour que la pince
 SWD atteigne J8 du côté opposé au poteau : `hflip,vflip` remet l'image à
 l'endroit.
+
+## Flasher en SWD, carte posée
+
+J8 (SWD du STM32WB55) est au bord de la carte, du côté opposé au poteau. La
+pince pogo (pas de 1,27 mm) de la ST-Link se ferme sur ce bord : sa mâchoire
+du bas passe dans la rainure du socle, et la pince dépasse du socle d'environ
+20 mm. Le contrôle `controle_pince` vérifie qu'une pince de 60,63 × 16,22 mm,
+fermée sur la carte, ne touche aucune pièce.
+
+## Câble Jacdac
+
+Les ergots Jacdac J5 et J6, de part et d'autre de l'écran, restent
+accessibles : une rainure ouverte vers le haut loge le connecteur branché
+(14,15 × 9,53 × 5,03 mm, avec 1 mm de jeu) sur 20 mm au-delà du bord de la
+carte. Le câble se relève ensuite. Le contrôle `controle_jacdac` le vérifie.
 
 ## Modifier le modèle
 
