@@ -1,4 +1,4 @@
-"""Placement de la carte et cuvette (scad/carte.scad), et volumes de contrôle de la carte.
+"""Placement de la carte et cuvette, et volumes de contrôle de la carte.
 
 Les formes sont décrites dans le repère du Gerber, puis placées dans le repère de la potence
 par `repere_carte()`.

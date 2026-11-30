@@ -14,7 +14,7 @@ concurrency:
 
 jobs:
   # Nom de job stable : c'est le contexte exigé par les règles du dépôt.
-  # Lint seulement : les tests de support-photo (pytest + OpenSCAD) durent environ 9 min.
+  # Lint ; les tests de support-photo tournent dans le job `modele`.
   check:
     name: check
     runs-on: ubuntu-24.04
@@ -42,7 +42,7 @@ jobs:
       - name: Pages statiques (syntaxe JavaScript, fichiers référencés)
         run: python .github/scripts/verifier_pages.py
 
-  # Modèle build123d de la potence photo (support-photo/cad) : tests pytest, sans OpenSCAD.
+  # Potence photo (support-photo) : modèle build123d et tous ses tests pytest.
   # Les paquets pip (~900 Mo avec le noyau OCP) sont mis en cache, indexés sur requirements.txt.
   modele:
     name: modele
@@ -64,6 +64,6 @@ jobs:
       - name: Installer build123d et pytest
         run: python -m pip install -r support-photo/requirements.txt
 
-      - name: Tests du modèle build123d
+      - name: Tests de la potence photo
         working-directory: support-photo
-        run: python -m pytest -q tests/modele
+        run: python -m pytest -q tests

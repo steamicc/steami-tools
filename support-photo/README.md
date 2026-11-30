@@ -139,10 +139,10 @@ la V1c posée à ~4 mm). Les autres cales corrigent dans les deux sens, de 114 �
 une rondelle pour la patte, de même épaisseur.
 
 Pour un écart de plus de 2 mm, modifier `objectif_carte` ou `marge_cale` dans
-`scad/parametres.scad` et réimprimer **le poteau seul** : le socle ne dépend
-pas de la hauteur. Il couvre le champ de la caméra jusqu'à
+`cad/parametres.py`, régénérer les fichiers et réimprimer **le poteau seul** :
+le socle ne dépend pas de la hauteur. Il couvre le champ de la caméra jusqu'à
 `objectif_carte = 126`, soit 10 mm de plus que la hauteur nominale ; au-delà,
-un `assert` demande d'agrandir le socle.
+une vérification demande d'agrandir le socle.
 
 ## Prise de vue
 
@@ -193,7 +193,8 @@ l'ouvrir dans une CAO (FreeCAD, Onshape, Fusion…) ou la combiner avec un modè
 la carte.
 
 Les cotes sont calculées à partir de `cad/parametres.py`. Après une modification
-du modèle, régénérer les plans et les STEP. Un test vérifie qu'ils sont à jour.
+du modèle, régénérer les STL, les STEP et les plans (commande ci-dessous). Un test
+vérifie qu'ils sont à jour.
 Les valeurs des cotes de chaque plan sont relevées dans `plans/<pièce>.cotes.json`.
 
 ```bash
@@ -202,50 +203,43 @@ Les valeurs des cotes de chaque plan sont relevées dans `plans/<pièce>.cotes.j
 
 ## Modifier le modèle
 
-### Modèle build123d (migration en cours)
-
-Le modèle passe d'OpenSCAD à [build123d](https://build123d.readthedocs.io) (Python), pièce par pièce,
-sans changer de forme : voir
+Le modèle est écrit en Python avec [build123d](https://build123d.readthedocs.io)
+(noyau OpenCascade). Il a remplacé le modèle OpenSCAD d'origine le 2026-11-30,
+sans changer la forme des pièces : voir
 [`docs/superpowers/specs/2026-11-30-potence-build123d-design.md`](../docs/superpowers/specs/2026-11-30-potence-build123d-design.md).
-Le code est dans `cad/`, ses tests dans `tests/modele/`. Il demande Python 3.11 à 3.14 ; la CI utilise
-la 3.13, comme les autres dépôts steamicc :
+Il demande Python 3.11 à 3.14 ; la CI utilise la 3.13, comme les autres dépôts steamicc.
+Toutes les dépendances sont épinglées dans `requirements.txt` :
 
 ```bash
 uv venv --python 3.13 ~/venvs/build123d
 VIRTUAL_ENV=~/venvs/build123d uv pip install -r requirements.txt
-~/venvs/build123d/bin/python -m pytest -q tests/modele
 ```
-
-Pendant la migration, les pièces OpenSCAD restent la référence : chaque pièce build123d est
-comparée à son STL versionné. La CI de steami-tools lance `tests/modele` (job `modele`).
-
-Le modèle est en OpenSCAD (version 2021.01). L'outil de contour et les tests
-sont en Python 3 et demandent numpy, Pillow et pytest.
-
 
 | Fichier | Rôle |
 |---|---|
-| `potence.scad` | point d'entrée : la variable `piece` choisit la pièce |
-| `scad/parametres.scad` | toutes les cotes, avec leur origine |
-| `scad/tete.scad` | empreinte de la tête (bras) |
-| `scad/carte.scad` | placement de la carte et cuvette |
-| `scad/potence_corps.scad` | socle, poteau, assemblage, champ de la caméra |
-| `scad/cale.scad` | cales de hauteur |
-| `cad/plans.py`, `cad/exporter.py` | plans cotés (build123d) et export des SVG et STEP |
-| `scad/carte_contour.scad` | contour de la carte, généré |
+| `cad/parametres.py` | toutes les cotes (`Params`), avec leur origine, et les grandeurs dérivées |
+| `cad/verifications.py` | vérifications communes à toutes les pièces |
+| `cad/carte.py` | placement de la carte, cuvette et volumes de contrôle (pince, Jacdac, USB-C, Grove) |
+| `cad/support.py` | support V1c et essai de la cuvette |
+| `cad/socle.py`, `cad/poteau.py` | socle commun, poteau |
+| `cad/tete.py`, `cad/cale.py` | bras (empreinte de la tête), cales |
+| `cad/potence.py` | potence assemblée, champ de la caméra |
+| `cad/plans.py`, `cad/exporter.py` | plans cotés, export des STL, STEP et plans |
+| `cad/carte_contour.json` | contour de la carte, généré |
 
-Exporter une pièce :
+Exporter toutes les pièces (STL et STEP) et les plans :
 
 ```bash
-openscad -o stl/poteau.stl -D 'piece="poteau"' potence.scad
-openscad -o stl/cale-3.stl -D 'piece="cale"' -D cale_epaisseur=3 potence.scad
+~/venvs/build123d/bin/python -m cad.exporter          # ou --stl, --step, --plans
 ```
 
-Des `assert()` arrêtent le rendu si une cote rend la pièce inutilisable : vis
-trop courte, creux trop profond pour le support, support trop épais pour le socle, socle
-plus petit que le champ, repère hors de l'image ou sur le logement, vis trop
-près du magnétomètre,
-poteau ou semelle dans le champ, empreinte du poteau sur la poche de batterie.
+Une variante se crée sans toucher au fichier, par exemple une cale de 3 mm :
+`replace(PARAMS, cale_epaisseur=3)` (module `dataclasses`). Des vérifications
+arrêtent la construction si une cote rend la pièce inutilisable : vis trop
+courte, creux trop profond pour le support, support trop épais pour le socle,
+socle plus petit que le champ, repère hors de l'image ou sur le logement, vis
+trop près du magnétomètre, poteau ou semelle dans le champ, empreinte du poteau
+sur la poche de batterie.
 
 Le contour de la carte vient du Gerber `donnees/STeaMi.GKO` du dépôt
 [steami-reference-design](https://github.com/steamicc/steami-reference-design)
@@ -253,20 +247,22 @@ Le contour de la carte vient du Gerber `donnees/STeaMi.GKO` du dépôt
 régénérer :
 
 ```bash
-python3 outils/gerber_contour.py donnees/STeaMi.GKO scad/carte_contour.scad
+python3 outils/gerber_contour.py donnees/STeaMi.GKO cad/carte_contour.json
 ```
 
 ## Tests
 
-Les tests rendent chaque pièce avec OpenSCAD et vérifient les STL produits :
-dimensions, passages du câble, trous de vis, emboîtement du poteau, cales, et surtout qu'**aucune
-partie de la potence n'entre dans le champ de la caméra**.
+Les tests construisent chaque pièce et interrogent directement la géométrie :
+passages du câble, trous de vis, emboîtement du poteau et du support, pions,
+cales, pince SWD, Jacdac, et surtout qu'**aucune partie de la potence n'entre
+dans le champ de la caméra**. D'autres vérifient que les STL, STEP et plans
+versionnés sont à jour. La CI de steami-tools les lance à chaque PR (job `modele`).
 
 ```bash
-pytest support-photo/tests -q
+cd support-photo && ~/venvs/build123d/bin/python -m pytest -q tests
 ```
 
-Prévoir environ huit minutes.
+Prévoir environ deux minutes.
 
 ## Essais des capteurs
 

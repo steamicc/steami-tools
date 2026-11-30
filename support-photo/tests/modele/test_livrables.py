@@ -1,4 +1,4 @@
-"""Plans cotés et STEP générés par cad/exporter.py : cotes justes et fichiers versionnés à jour."""
+"""Pièces à imprimer (STL), STEP et plans cotés générés par cad/exporter.py : à jour et justes."""
 
 import json
 from pathlib import Path
@@ -92,3 +92,16 @@ def test_fond_blanc():
     assert '<rect x="-1.5e+01" y="-2" width="10" height="5" fill="white"/>' in fond_blanc(svg)
     for plan in PLANS:
         assert 'fill="white"' in (RACINE / "plans" / f"{plan}.svg").read_text()
+
+
+@pytest.mark.parametrize("nom", list(pieces()))
+def test_stl_a_jour(nom, tmp_path):
+    # les STL versionnés (stl/) doivent être régénérés après toute modification : python -m cad.exporter --stl
+    from build123d import export_stl
+    from outils_stl import triangles_tries
+
+    chemin = tmp_path / f"{nom}.stl"
+    export_stl(pieces()[nom](), str(chemin))
+    regenere, versionne = triangles_tries(chemin), triangles_tries(RACINE / "stl" / f"{nom}.stl")
+    assert len(regenere) == len(versionne), "STL périmé : lancer python -m cad.exporter --stl"
+    assert (regenere == versionne).all(), "STL périmé : lancer python -m cad.exporter --stl"

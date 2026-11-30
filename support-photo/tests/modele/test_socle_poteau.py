@@ -1,4 +1,4 @@
-"""Socle commun et poteau en build123d : équivalents aux STL OpenSCAD, contrôles et assertions."""
+"""Socle commun et poteau en build123d : contrôles et assertions."""
 
 from dataclasses import replace
 
@@ -11,7 +11,7 @@ from build123d import Pos  # noqa: E402
 from cad import carte, poteau, socle, support  # noqa: E402
 from cad.formes import boite, cylindre, ecrou_balaye, oblong  # noqa: E402
 from cad.parametres import PARAMS  # noqa: E402
-from test_support import VIDE, verifier_equivalence  # noqa: E402
+from outils_stl import VIDE  # noqa: E402
 
 
 @pytest.fixture(scope="module")
@@ -28,14 +28,6 @@ def le_poteau():
 def le_support():
     return support.support_v1c(PARAMS)
 
-
-# --- Équivalence avec OpenSCAD -------------------------------------------------------------
-def test_socle_equivalent():
-    verifier_equivalence(socle.socle_a_plat(PARAMS), "socle.stl")
-
-
-def test_poteau_equivalent():
-    verifier_equivalence(poteau.poteau_a_plat(PARAMS), "poteau.stl")
 
 
 # --- Support dans son logement -------------------------------------------------------------

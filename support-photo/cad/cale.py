@@ -1,4 +1,4 @@
-"""Cale de hauteur (scad/cale.scad) : une plaque au contour du corps (ouverte sur l'anneau), glissée entre
+"""Cale de hauteur : une plaque au contour du corps (ouverte sur l'anneau), glissée entre
 l'empreinte et la tête, et une rondelle de même épaisseur sous la patte."""
 
 from build123d import Circle, Kind, Pos, offset

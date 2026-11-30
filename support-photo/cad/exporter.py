@@ -1,6 +1,7 @@
-"""Exporte les livrables du modèle build123d : plans cotés (plans/*.svg et *.cotes.json) et STEP (step/*.step).
+"""Exporte les livrables du modèle build123d : pièces à imprimer (stl/*.stl), STEP (step/*.step) et plans
+cotés (plans/*.svg et *.cotes.json).
 
-Usage, depuis support-photo/ : python -m cad.exporter [--plans] [--step]   (sans option : les deux)
+Usage, depuis support-photo/ : python -m cad.exporter [--stl] [--step] [--plans]   (sans option : tout)
 """
 
 import argparse
@@ -9,7 +10,7 @@ import re
 from dataclasses import replace
 from pathlib import Path
 
-from build123d import export_step
+from build123d import export_step, export_stl
 
 from cad import cale, poteau, socle, support, tete
 from cad.parametres import PARAMS
@@ -68,12 +69,23 @@ def exporter_step(dossier=RACINE / "step", p=PARAMS):
         print(chemin)
 
 
+def exporter_stl(dossier=RACINE / "stl", p=PARAMS):
+    dossier.mkdir(parents=True, exist_ok=True)
+    for nom, fabriquer in pieces(p).items():
+        chemin = dossier / f"{nom}.stl"
+        export_stl(fabriquer(), str(chemin))
+        print(chemin)
+
+
 def main():
     arguments = argparse.ArgumentParser(description=__doc__)
     arguments.add_argument("--plans", action="store_true", help="plans cotés seulement")
     arguments.add_argument("--step", action="store_true", help="STEP seulement")
+    arguments.add_argument("--stl", action="store_true", help="STL seulement")
     choix = arguments.parse_args()
-    tout = not (choix.plans or choix.step)
+    tout = not (choix.plans or choix.step or choix.stl)
+    if choix.stl or tout:
+        exporter_stl()
     if choix.plans or tout:
         exporter_plans()
     if choix.step or tout:

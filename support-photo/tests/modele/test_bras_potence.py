@@ -11,7 +11,7 @@ from build123d import Pos  # noqa: E402
 from cad import carte, cale, potence, socle, tete  # noqa: E402
 from cad.formes import boite, cylindre, ecrou_balaye, oblong  # noqa: E402
 from cad.parametres import PARAMS  # noqa: E402
-from test_support import VIDE, verifier_equivalence  # noqa: E402
+from outils_stl import VIDE  # noqa: E402
 
 P = PARAMS
 
@@ -25,21 +25,6 @@ def bras():
 def assemblee():
     return potence.potence(P)
 
-
-# --- Équivalence avec OpenSCAD -------------------------------------------------------------
-def test_bras_equivalent():
-    # bout arrondi et ouverture de l'anneau : la facettisation d'OpenSCAD déplace le centre de masse de ~1 µm
-    verifier_equivalence(tete.bras_a_plat(P), "gabarit.stl", centre_tolerance=2e-3)
-
-
-@pytest.mark.parametrize("e", [1, 2, 3, 4, 5])
-def test_cale_equivalente(e):
-    # presque tout en bords courbes. Les deux cornes de la plaque s'amincissent jusqu'à zéro là où l'ouverture
-    # de l'anneau croise le contour du corps : un polygone à 96 côtés et un vrai arc ne s'y croisent pas au
-    # même point, d'où ~0,07 mm d'écart sur la boîte en X (le trancheur supprime ces pointes).
-    # même raison pour le volume (~0,02 %) et le centre de masse (~8 µm) : plaque toute en courbes.
-    verifier_equivalence(cale.cale(replace(P, cale_epaisseur=e)), f"cale-{e}.stl", centre_tolerance=0.01,
-                         boite_tolerance=0.1, volume_tolerance=5e-4)
 
 
 # --- Bras ---------------------------------------------------------------------------------

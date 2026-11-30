@@ -1,6 +1,6 @@
 # Relevés pour la potence photo
 
-Valeurs utilisées dans `scad/parametres.scad`. Repère de la potence :
+Valeurs utilisées dans `cad/parametres.py`. Repère de la potence :
 origine sur l'axe optique au niveau du dessus du circuit de la carte, +X de
 l'objectif vers la patte de la tête (vers le montant), +Z vers le haut.
 Repère du Gerber : centre du bout arrondi de la carte à l'origine, +Y vers le

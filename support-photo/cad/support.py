@@ -1,4 +1,4 @@
-"""Support V1c « banc » (scad/potence_corps.scad) et gabarit d'essai de la cuvette (potence.scad)."""
+"""Support V1c « banc » et gabarit d'essai de la cuvette."""
 
 from build123d import Kind, Pos, SlotCenterToCenter, extrude, offset
 

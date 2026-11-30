@@ -1,6 +1,6 @@
 Provenance : https://github.com/steamicc/steami-reference-design
 Fichier : Manufacturing/GERBER/STeaMi.GKO (révision VerB1), commit 2b75e7e7bda929bd19915675283ec2002d367880
-Copié tel quel le 2026-11-27 pour générer le contour de la carte (scad/carte_contour.scad).
+Copié tel quel le 2026-11-27 pour générer le contour de la carte (cad/carte_contour.json, autrefois scad/carte_contour.scad).
 
 BSD 2-Clause License
 
