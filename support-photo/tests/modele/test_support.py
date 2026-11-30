@@ -35,15 +35,15 @@ def stl_boite_volume(chemin):
     return points.min(0), points.max(0), volumes.sum(), (volumes[:, None] * centres).sum(0) / volumes.sum()
 
 
-def verifier_equivalence(piece, stl, centre_tolerance=1e-3):
+def verifier_equivalence(piece, stl, centre_tolerance=1e-3, boite_tolerance=0.01, volume_tolerance=2e-4):
     from build123d import CenterOf
 
     mini, maxi, volume, centre = stl_boite_volume(STL / stl)
     boite = piece.bounding_box()
-    assert (boite.min.X, boite.min.Y, boite.min.Z) == pytest.approx(tuple(mini), abs=0.01)
-    assert (boite.max.X, boite.max.Y, boite.max.Z) == pytest.approx(tuple(maxi), abs=0.01)
+    assert (boite.min.X, boite.min.Y, boite.min.Z) == pytest.approx(tuple(mini), abs=boite_tolerance)
+    assert (boite.max.X, boite.max.Y, boite.max.Z) == pytest.approx(tuple(maxi), abs=boite_tolerance)
     # tolérance : les cercles d'OpenSCAD sont des polygones à 96 côtés ($fn), ceux de build123d de vrais arcs
-    assert piece.volume == pytest.approx(volume, rel=2e-4)
+    assert piece.volume == pytest.approx(volume, rel=volume_tolerance)
     # le centre de masse voit un détail déplacé sans changement de volume (poche, écrou, nervure)
     c = piece.center(CenterOf.MASS)
     assert (c.X, c.Y, c.Z) == pytest.approx(tuple(centre), abs=centre_tolerance)

@@ -143,7 +143,7 @@ def test_poteau_inchange():
         ({"batterie_position": (58, 30)}, "fil de batterie"),
         ({"support_epaisseur": 14}, "support trop épais pour le socle"),
         ({"socle_min": (140, 100)}, "le socle ne couvre pas le champ"),
-        ({"vis_longueur": 10}, "vis de jonction trop courte"),
+        ({"vis_longueur": 12}, "vis de jonction trop courte"),  # 12 : assez pour la patte (10,98), pas pour la jonction (13,6)
         ({"nervure": (40, 40, 5)}, "semelle du poteau dans le champ"),
         ({"empreinte_profondeur": 8}, "empreinte de la semelle trop profonde"),
         ({"batterie_position": (58, -20)}, "empreinte de la semelle sur la poche de batterie"),
