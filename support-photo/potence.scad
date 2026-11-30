@@ -46,7 +46,13 @@ if (piece == "gabarit" || piece == "bras") {
     // boussole et niveau posés au fond de leurs creux : doit être vide
     intersection() {
         socle();
-        reperes_creux(0, repere_profondeur);
+        reperes_poses();
+    }
+} else if (piece == "controle_reperes_saillie") {
+    // boussole et niveau posés au fond de leurs creux : rien ne dépasse du dessus du socle
+    intersection() {
+        reperes_poses();
+        translate([-200, -200, 0.01]) cube([400, 400, 50]);
     }
 } else if (piece == "poteau") {
     // poteau debout sur sa semelle

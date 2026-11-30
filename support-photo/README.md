@@ -125,6 +125,9 @@ Les fentes des écrous et le tunnel de la batterie sont des ponts de moins de
    boutonnière sur les deux pions. Il n'a pas besoin d'être fixé. Pour
    changer de type de carte, soulever le support et poser l'autre.
 9. Poser la boussole et le niveau à bulle dans leurs creux, en bas du champ.
+   Les creux sont aussi profonds que les objets (8 et 7 mm, estimés) : ils
+   affleurent, et restent dans l'image à la hauteur nominale de 116 mm. Mesurer
+   les objets à réception et corriger `reperes_hauteur` si besoin.
 
 ## Réglage de la hauteur
 
@@ -160,9 +163,9 @@ connecteur micro:bit, d'où sort le fil.
 
 ## Flasher en SWD, carte posée
 
-J8 (SWD du STM32WB55) est au bord de la carte, du côté opposé au poteau. La
+J8 (SWD de la puce d'interface DAPLink, un STM32F103 : bootloader et firmware DAPLink) est au bord de la carte, du côté opposé au poteau. La
 pince pogo (pas de 1,27 mm) de la ST-Link se ferme sur ce bord : sa mâchoire
-du bas passe dans la rainure du socle, et la pince dépasse du socle d'environ
+du bas passe dans la rainure du support V1c, et la pince dépasse du socle d'environ
 20 mm. Le contrôle `controle_pince` vérifie qu'une pince de 60,63 × 16,22 mm,
 fermée sur la carte, ne touche aucune pièce.
 
@@ -219,7 +222,9 @@ openscad -o stl/cale-3.stl -D 'piece="cale"' -D cale_epaisseur=3 potence.scad
 ```
 
 Des `assert()` arrêtent le rendu si une cote rend la pièce inutilisable : vis
-trop courte, creux trop profond pour le socle, socle plus petit que le champ,
+trop courte, creux trop profond pour le support, support trop épais pour le socle, socle
+plus petit que le champ, repère hors de l'image ou sur le logement, vis trop
+près du magnétomètre,
 poteau ou semelle dans le champ, empreinte du poteau sur la poche de batterie.
 
 Le contour de la carte vient du Gerber `donnees/STeaMi.GKO` du dépôt

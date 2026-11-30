@@ -171,9 +171,9 @@ def test_support_pose_dans_le_logement():
     assert est_vide("controle_support")
 
 
-@pytest.mark.parametrize("decalage", [[0.3, 0], [-0.3, 0], [0, 0.3], [0, -0.3]])
+@pytest.mark.parametrize("decalage", [[0.15, 0], [-0.15, 0], [0, 0.15], [0, -0.15]])
 def test_support_cale(decalage):
-    # décalé de 0,3 mm dans n'importe quelle direction, le support touche une paroi ou un pion
+    # décalé de 0,15 mm dans n'importe quelle direction, le support touche une paroi ou un pion (jeu de 0,1 mm)
     assert not est_vide("controle_jeu_support", decalage_controle=decalage)
 
 
@@ -214,3 +214,14 @@ def test_reperes_hors_du_logement():
 def test_creux_des_reperes():
     # boussole Ø 20 et niveau 32 × 7 posés dans leurs creux : ils ne touchent pas le socle
     assert est_vide("controle_reperes")
+
+
+def test_vis_loin_du_magnetometre():
+    # aucune vis métallique à moins de 60 mm du magnétomètre (U9) : il fausserait la calibration
+    with pytest.raises(ErreurOpenSCAD, match="vis trop près du magnétomètre"):
+        rendre("socle", pied_vis_recul=[-40, 6.5])
+
+
+def test_reperes_affleurent():
+    # boussole et niveau ne dépassent pas du dessus du socle : l'image est jugée à z = 0
+    assert est_vide("controle_reperes_saillie")

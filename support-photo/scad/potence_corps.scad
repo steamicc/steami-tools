@@ -8,7 +8,11 @@ cuvette_coins = [for (p = [carte_bbox[0], carte_bbox[1], [carte_bbox[0][0], cart
     carte_point(p)];
 cuvette_y_min = min([for (c = cuvette_coins) c[1]]) - jeu_carte;
 logement = [[-socle_xy[0] / 2 - 1, cuvette_y_min - 2], [logement_x_max, socle_xy[1] / 2 + 1]];
-pions = [for (x = [5, -50]) [x, logement[0][1] + 2.5]];
+pions = [for (x = [5, -50]) [x, logement[0][1] + 2.5]];   // pion 1 : trou rond ; pion 2 : boutonnière
+
+// Aucune vis métallique près du magnétomètre : elle fausserait sa calibration.
+assert(min([for (p = pied_vis) norm(p - carte_point(magnetometre_gerber))]) >= magnetometre_distance,
+       "vis trop près du magnétomètre");
 
    // pion 1 : trou rond ; pion 2 : boutonnière
 
@@ -20,9 +24,9 @@ assert(
 assert(x_montant - nervure[0] > champ_xy[0] / 2, "montant ou renforts dans le champ");
 assert(x_semelle - jeu_semelle > champ_xy[0] / 2, "semelle du poteau dans le champ");
 
-// Image réelle à la hauteur nominale (reperes_hauteur), sans marge : les repères doivent y être entiers.
+// Image réelle à la hauteur nominale (reperes_cadrage), sans marge : les repères doivent y être entiers.
 // Fixe : une correction de hauteur ne change que le poteau, pas le socle.
-image_reelle_sol = champ_ref * reperes_hauteur / champ_ref_distance;
+image_reelle_sol = champ_ref * reperes_cadrage / champ_ref_distance;
 image_reelle = capteur_rotation == 90 ? [image_reelle_sol[1], image_reelle_sol[0]] : image_reelle_sol;
 reperes_y = (logement[0][1] - image_reelle[1] / 2) / 2;     // milieu de la bande du bas
 // demi-étendues des repères (objets nominaux) : boussole, niveau
@@ -134,11 +138,21 @@ module support_v1c() {
     }
 }
 
-// Boussole et niveau (objets nominaux, élargis de e), du dessus du socle sur la hauteur h vers le bas.
-module reperes_creux(e, h) {
-    translate([reperes_x[0], reperes_y, -repere_profondeur]) cylinder(d = boussole + 2 * e, h = h);
-    translate([reperes_x[1] - niveau[0] / 2 - e, reperes_y - niveau[1] / 2 - e, -repere_profondeur])
+// Repère i (0 : boussole, 1 : niveau), élargi de e, de z = z_bas sur la hauteur h.
+module repere(i, e, z_bas, h) {
+    if (i == 0) translate([reperes_x[0], reperes_y, z_bas]) cylinder(d = boussole + 2 * e, h = h);
+    else translate([reperes_x[1] - niveau[0] / 2 - e, reperes_y - niveau[1] / 2 - e, z_bas])
         cube([niveau[0] + 2 * e, niveau[1] + 2 * e, h]);
+}
+
+// Creux des repères, de reperes_profondeur sous le dessus du socle.
+module reperes_creux() {
+    for (i = [0, 1]) repere(i, jeu_repere, -reperes_profondeur[i], reperes_profondeur[i] + 1);
+}
+
+// Repères posés au fond de leurs creux (objets nominaux).
+module reperes_poses() {
+    for (i = [0, 1]) repere(i, 0, -reperes_profondeur[i], reperes_hauteur[i]);
 }
 
 module socle() {
@@ -150,7 +164,7 @@ module socle() {
         translate([logement[0][0], logement[0][1], -support_epaisseur])
             cube([logement[1][0] - logement[0][0], logement[1][1] - logement[0][1], support_epaisseur + 1]);
         batterie_logement();
-        reperes_creux(jeu_repere, repere_profondeur + 1);
+        reperes_creux();
         // empreinte de la semelle du poteau
         translate([0, 0, z_semelle]) linear_extrude(empreinte_profondeur + 1) offset(r = jeu_semelle) semelle_2d();
         // vis du poteau, têtes dans des lamages par le dessous

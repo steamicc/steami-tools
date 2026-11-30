@@ -84,8 +84,8 @@ def test_cotes_du_socle(socle, nom, attendu):
         ("creux", 11),
         ("cuvette_profondeur", 1.6),
         ("support_epaisseur", 13),
-        ("trou_pion", 4 + 2 * 0.2),
-        ("boutonniere_longueur", 4 + 2 * 0.2 + 2 * 2),
+        ("trou_pion", 4 + 2 * 0.1),
+        ("boutonniere_longueur", 4 + 2 * 0.1 + 2 * 2),
     ],
 )
 def test_cotes_du_support(support, nom, attendu):
