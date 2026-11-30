@@ -80,7 +80,7 @@ class Params:
     boussole: float = 20  # repère : boussole bouton Ø 20 (cote nominale, à mesurer à réception)
     niveau: tuple = (32, 7)  # repère : niveau à bulle 32 × 7, couché selon X (cote nominale)
     reperes_hauteur: tuple = (8, 7)  # estimation : hauteur de la boussole et du niveau (à mesurer à réception)
-    reperes_profondeur_choisie: tuple = None  # profondeur des creux, si elle diffère de reperes_hauteur
+    reperes_profondeur_choisie: tuple | None = None  # profondeur des creux, si elle diffère de reperes_hauteur
     reperes_x: tuple = (41, -25)  # centres de la boussole et du niveau, dans la bande du bas du champ
     jeu_repere: float = 0.15
     magnetometre_gerber: tuple = (2.5, 0)  # U9 (pick and place de la V1c) : aucune vis à moins de magnetometre_distance
@@ -296,7 +296,7 @@ class Params:
     @property
     def reperes_profondeur(self):
         # creux aussi profonds que les objets : les repères affleurent, l'image est jugée à z = 0
-        return self.reperes_profondeur_choisie or self.reperes_hauteur
+        return self.reperes_hauteur if self.reperes_profondeur_choisie is None else self.reperes_profondeur_choisie
 
     @property
     def image_reelle(self):

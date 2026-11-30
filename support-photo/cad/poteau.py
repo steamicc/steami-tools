@@ -3,6 +3,7 @@
 from build123d import Axis, Kind, Plane, Polygon, Pos, RectangleRounded, chamfer, extrude, offset
 
 from cad.formes import Align, boite, cylindre, ecrou_balaye, oblong
+from cad.verifications import verifier_potence
 
 
 def semelle_face(p, agrandi=0):
@@ -34,7 +35,8 @@ def montant(p):
     triangle = Polygon((0.01, 0), (-longueur, 0), (0.01, hauteur), align=None)
     for dy in (-p.jonction_largeur / 2, p.jonction_largeur / 2 - e):
         y = p.patte_decalage + dy
-        # Plane.XZ : x local -> X, y local -> Z ; l'extrusion part vers +Y et couvre [y, y + e]
+        # triangle dans Plane.XZ (x local -> X, y local -> Z) ; avec ce sens de parcours, l'extrusion part
+        # vers +Y et couvre [y, y + e] (inverser les sommets l'enverrait vers -Y, le test d'équivalence le voit)
         corps += Pos(p.x_montant, y, z_dessus_semelle - 0.01) * extrude(Plane.XZ * triangle, amount=e)
     # dégagement pour le bout de la vis de la patte
     corps -= Pos(p.x_trou, p.patte_decalage, z_haut - 15) * oblong(2 * p.reglage_patte, p.trou_diametre + 1, 16)
@@ -48,6 +50,7 @@ def montant(p):
 
 def poteau(p):
     """Poteau en place dans la potence (semelle au fond de l'empreinte, à z = z_semelle)."""
+    verifier_potence(p)
     corps = montant(p)
     for x, y in p.pied_vis:
         # trou borgne, de profondeur fixe : le poteau ne dépend pas de l'épaisseur du socle

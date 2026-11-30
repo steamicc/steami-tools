@@ -29,18 +29,24 @@ def stl_boite_volume(chemin):
         n = int(np.frombuffer(donnees[80:84], "<u4")[0])
         type_facette = np.dtype([("n", "<f4", 3), ("v", "<f4", (3, 3)), ("a", "<u2")])
         triangles = np.frombuffer(donnees[84 : 84 + 50 * n], dtype=type_facette)["v"].astype(float)
-    volume = np.einsum("ij,ij->i", triangles[:, 0], np.cross(triangles[:, 1], triangles[:, 2])).sum() / 6
+    volumes = np.einsum("ij,ij->i", triangles[:, 0], np.cross(triangles[:, 1], triangles[:, 2])) / 6
+    centres = triangles.sum(axis=1) / 4  # tétraèdres (origine, v0, v1, v2)
     points = triangles.reshape(-1, 3)
-    return points.min(0), points.max(0), volume
+    return points.min(0), points.max(0), volumes.sum(), (volumes[:, None] * centres).sum(0) / volumes.sum()
 
 
-def verifier_equivalence(piece, stl):
-    mini, maxi, volume = stl_boite_volume(STL / stl)
+def verifier_equivalence(piece, stl, centre_tolerance=1e-3):
+    from build123d import CenterOf
+
+    mini, maxi, volume, centre = stl_boite_volume(STL / stl)
     boite = piece.bounding_box()
     assert (boite.min.X, boite.min.Y, boite.min.Z) == pytest.approx(tuple(mini), abs=0.01)
     assert (boite.max.X, boite.max.Y, boite.max.Z) == pytest.approx(tuple(maxi), abs=0.01)
     # tolérance : les cercles d'OpenSCAD sont des polygones à 96 côtés ($fn), ceux de build123d de vrais arcs
     assert piece.volume == pytest.approx(volume, rel=2e-4)
+    # le centre de masse voit un détail déplacé sans changement de volume (poche, écrou, nervure)
+    c = piece.center(CenterOf.MASS)
+    assert (c.X, c.Y, c.Z) == pytest.approx(tuple(centre), abs=centre_tolerance)
 
 
 @pytest.fixture(scope="module")
@@ -53,7 +59,8 @@ def test_support_equivalent():
 
 
 def test_gabarit_carte_equivalent():
-    verifier_equivalence(support.gabarit_carte_a_plat(PARAMS), "gabarit-carte.stl")
+    # presque tout en bords courbes : la facettisation d'OpenSCAD ($fn = 96) déplace le centre de masse de ~2 µm
+    verifier_equivalence(support.gabarit_carte_a_plat(PARAMS), "gabarit-carte.stl", centre_tolerance=3e-3)
 
 
 def test_pince_ne_touche_pas_le_support(support_v1c):
