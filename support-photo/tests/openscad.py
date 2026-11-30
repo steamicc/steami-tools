@@ -87,27 +87,3 @@ def facettes(stl):
     sommets = [ligne.split()[1:4] for ligne in Path(stl).read_text().splitlines() if ligne.strip().startswith("vertex")]
     return sorted(tuple(tuple(s) for s in sommets[i : i + 3]) for i in range(0, len(sommets), 3))
 
-
-PLANS = RACINE / "plans.scad"
-
-
-def rendre_plan(plan, **params):
-    """Rend un plan coté en SVG ; renvoie (chemin, cotes) où cotes = {nom: (valeur, texte)}."""
-    sortie = Path(tempfile.mkdtemp(prefix="potence-plan-")) / f"{plan}.svg"
-    commande = ["openscad", "-o", str(sortie), "-D", f'plan="{plan}"']
-    for cle, valeur in params.items():
-        commande += ["-D", f"{cle}={_valeur(valeur)}"]
-    commande.append(str(PLANS))
-    resultat = subprocess.run(commande, capture_output=True, text=True)
-    _verifier(resultat)
-    if not sortie.exists():
-        raise ErreurOpenSCAD("aucun SVG produit :\n" + resultat.stderr)
-    cotes = {}
-    for ligne in resultat.stderr.splitlines():
-        # ECHO: "COTE nom = 12.35 | 12,35"
-        if ligne.startswith('ECHO: "COTE '):
-            corps = ligne[len('ECHO: "COTE ') : -1]
-            nom, reste = corps.split(" = ", 1)
-            valeur, texte = reste.split(" | ", 1)
-            cotes[nom] = (float(valeur), texte)
-    return sortie, cotes

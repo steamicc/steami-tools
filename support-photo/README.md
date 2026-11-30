@@ -14,7 +14,7 @@ cadrage, et la carte se change en quelques secondes.
 - [Prise de vue](#prise-de-vue)
 - [Flasher en SWD, carte posée](#flasher-en-swd-carte-posée)
 - [Câble Jacdac](#câble-jacdac)
-- [Plans cotés](#plans-cotés)
+- [Plans cotés et STEP](#plans-cotés-et-step)
 - [Modifier le modèle](#modifier-le-modèle)
 - [Tests](#tests)
 - [Essais des capteurs](#essais-des-capteurs)
@@ -176,23 +176,28 @@ accessibles : une rainure ouverte vers le haut loge le connecteur branché
 (14,15 × 9,53 × 5,03 mm, avec 1 mm de jeu) sur 20 mm au-delà du bord de la
 carte. Le câble se relève ensuite. Le contrôle `controle_jacdac` le vérifie.
 
-## Plans cotés
+## Plans cotés et STEP
 
 Un plan par pièce donne les cotes à vérifier au pied à coulisse sur un
-tirage : logement de la tête, plot, cuvette, rainures, empreinte et semelle.
-Ce ne sont pas des plans de fabrication complets.
+tirage : logement de la tête, plot, cuvette, rainures, logement du support,
+pions, repères, empreinte et semelle. Ce ne sont pas des plans de fabrication
+complets.
 
 - [`plans/bras.svg`](plans/bras.svg) : vue de dessus et coupe en long ;
 - [`plans/socle.svg`](plans/socle.svg) : logement, pions, repères, empreinte du poteau, coupe dans l'axe optique ;
 - [`plans/support.svg`](plans/support.svg) : support V1c, avec cuvette, rainures, trou rond et boutonnière, et coupe ;
 - [`plans/poteau.svg`](plans/poteau.svg) : vue de côté, coupes du dessus et de la semelle.
 
-Les cotes sont calculées à partir de `scad/parametres.scad`. Après une
-modification du modèle, régénérer les plans (un test vérifie qu'ils sont à
-jour) :
+Chaque pièce existe aussi en **STEP** (`step/*.step`), à la géométrie exacte, pour
+l'ouvrir dans une CAO (FreeCAD, Onshape, Fusion…) ou la combiner avec un modèle de
+la carte.
+
+Les cotes sont calculées à partir de `cad/parametres.py`. Après une modification
+du modèle, régénérer les plans et les STEP. Un test vérifie qu'ils sont à jour.
+Les valeurs des cotes de chaque plan sont relevées dans `plans/<pièce>.cotes.json`.
 
 ```bash
-python3 outils/plans.py
+~/venvs/build123d/bin/python -m cad.exporter
 ```
 
 ## Modifier le modèle
@@ -226,9 +231,7 @@ sont en Python 3 et demandent numpy, Pillow et pytest.
 | `scad/carte.scad` | placement de la carte et cuvette |
 | `scad/potence_corps.scad` | socle, poteau, assemblage, champ de la caméra |
 | `scad/cale.scad` | cales de hauteur |
-| `plans.scad` | plans cotés : la variable `plan` choisit la pièce |
-| `scad/cotes.scad` | cotation des plans (cotes, flèches, axe optique) |
-| `outils/plans.py` | génère `plans/*.svg` en noir sur fond blanc |
+| `cad/plans.py`, `cad/exporter.py` | plans cotés (build123d) et export des SVG et STEP |
 | `scad/carte_contour.scad` | contour de la carte, généré |
 
 Exporter une pièce :

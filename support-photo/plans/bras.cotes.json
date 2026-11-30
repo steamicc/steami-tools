@@ -1,0 +1,12 @@
+{
+  "logement_largeur": 50.76,
+  "logement_longueur": 101.06,
+  "ouverture_anneau": 50.74,
+  "trou_patte_depuis_axe": 108.17,
+  "jonction_entraxe": 30.0,
+  "trou_patte_longueur": 8.5,
+  "plateau_epaisseur": 5.0,
+  "bord_hauteur": 9.0,
+  "plot_hauteur": 9.6,
+  "creux_sous_patte": 0.76
+}

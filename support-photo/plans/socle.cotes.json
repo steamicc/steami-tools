@@ -1,0 +1,18 @@
+{
+  "socle_longueur": 182.34,
+  "socle_largeur": 158.0,
+  "logement_largeur": 104.0,
+  "logement_longueur": 127.16,
+  "axe_bas_logement": 48.16,
+  "pions_entraxe": 55.0,
+  "pion": 4,
+  "boussole_creux": 20.3,
+  "niveau_creux": 32.3,
+  "empreinte_longueur": 54.88,
+  "empreinte_largeur": 44.4,
+  "axe_empreinte": 63.66,
+  "vis_pied_entraxe_x": 9.48,
+  "socle_epaisseur": 16.0,
+  "logement_profondeur": 13.0,
+  "empreinte_profondeur": 5.0
+}

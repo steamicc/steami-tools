@@ -1,0 +1,75 @@
+"""Exporte les livrables du modèle build123d : plans cotés (plans/*.svg et *.cotes.json) et STEP (step/*.step).
+
+Usage, depuis support-photo/ : python -m cad.exporter [--plans] [--step]   (sans option : les deux)
+"""
+
+import argparse
+import json
+import re
+from dataclasses import replace
+from pathlib import Path
+
+from build123d import export_step
+
+from cad import cale, poteau, socle, support, tete
+from cad.parametres import PARAMS
+from cad.plans import PLANS
+
+RACINE = Path(__file__).resolve().parents[1]
+
+
+def pieces(p=PARAMS):
+    """Pièces à imprimer, posées à plat, par nom de fichier."""
+    liste = {
+        "gabarit": lambda: tete.bras_a_plat(p),
+        "socle": lambda: socle.socle_a_plat(p),
+        "support-v1c": lambda: support.support_v1c_a_plat(p),
+        "poteau": lambda: poteau.poteau_a_plat(p),
+        "gabarit-carte": lambda: support.gabarit_carte_a_plat(p),
+    }
+    for e in range(1, 6):
+        liste[f"cale-{e}"] = lambda e=e: cale.cale(replace(p, cale_epaisseur=e))
+    return liste
+
+
+def fond_blanc(svg):
+    """Ajoute un fond blanc sur la boîte du viewBox : le plan reste lisible sur le thème sombre de GitHub."""
+    vue = re.search(r'viewBox="([-\d.e]+) ([-\d.e]+) ([-\d.e]+) ([-\d.e]+)"', svg)
+    x, y, largeur, hauteur = vue.groups()
+    debut = svg.index(">", vue.end()) + 1
+    return svg[:debut] + f'\n<rect x="{x}" y="{y}" width="{largeur}" height="{hauteur}" fill="white"/>' + svg[debut:]
+
+
+def exporter_plans(dossier=RACINE / "plans", p=PARAMS):
+    dossier.mkdir(parents=True, exist_ok=True)
+    for nom, fabriquer in PLANS.items():
+        plan = fabriquer(p)
+        chemin = dossier / f"{nom}.svg"
+        plan.ecrire(chemin)
+        chemin.write_text(fond_blanc(chemin.read_text()))
+        (dossier / f"{nom}.cotes.json").write_text(json.dumps(plan.cotes, indent=2, ensure_ascii=False) + "\n")
+        print(chemin)
+
+
+def exporter_step(dossier=RACINE / "step", p=PARAMS):
+    dossier.mkdir(parents=True, exist_ok=True)
+    for nom, fabriquer in pieces(p).items():
+        chemin = dossier / f"{nom}.step"
+        export_step(fabriquer(), str(chemin))
+        print(chemin)
+
+
+def main():
+    arguments = argparse.ArgumentParser(description=__doc__)
+    arguments.add_argument("--plans", action="store_true", help="plans cotés seulement")
+    arguments.add_argument("--step", action="store_true", help="STEP seulement")
+    choix = arguments.parse_args()
+    tout = not (choix.plans or choix.step)
+    if choix.plans or tout:
+        exporter_plans()
+    if choix.step or tout:
+        exporter_step()
+
+
+if __name__ == "__main__":
+    main()
