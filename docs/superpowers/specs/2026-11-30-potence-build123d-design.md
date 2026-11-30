@@ -127,6 +127,11 @@ Les tests actuels changent un paramètre en ligne de commande
 - Un test vérifie que les STL, STEP et SVG versionnés sont à jour, en
   comparant la géométrie, pas les octets, pour ne pas dépendre de la version
   du noyau.
+  - Décision de l'étape 5 : les STL sont comparés **exactement**, triangle par
+    triangle. Le maillage d'OCCT est déterministe pour une version du noyau,
+    vérifié dans un conteneur Debian. Après une mise à jour du noyau, il faut
+    régénérer les STL. Les STEP sont comparés par différence symétrique, et les
+    plans par leurs cotes et l'empreinte de leurs coupes.
 - Les tests de `test_xiaomi_ble.py` et `test_gerber_contour.py` ne changent
   pas.
 

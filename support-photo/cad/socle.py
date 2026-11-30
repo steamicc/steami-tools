@@ -1,4 +1,4 @@
-"""Socle commun (scad/potence_corps.scad) : logement du support, pions, repères, batterie, empreinte du poteau."""
+"""Socle commun : logement du support, pions, repères, batterie, empreinte du poteau."""
 
 from build123d import Pos
 

@@ -1,4 +1,4 @@
-"""Paramètres du modèle build123d : mêmes grandeurs dérivées que scad/parametres.scad."""
+"""Paramètres du modèle build123d : grandeurs dérivées (valeurs relevées sur l'ancien modèle OpenSCAD)."""
 
 from dataclasses import replace
 

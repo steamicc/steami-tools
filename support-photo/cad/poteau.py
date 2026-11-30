@@ -1,4 +1,4 @@
-"""Poteau (scad/potence_corps.scad) : semelle emboîtée dans le socle, montant, nervures, vis et écrous."""
+"""Poteau : semelle emboîtée dans le socle, montant, nervures, vis et écrous."""
 
 from build123d import Axis, Kind, Plane, Polygon, Pos, RectangleRounded, chamfer, extrude, offset
 

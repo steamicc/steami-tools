@@ -1,66 +1,18 @@
-"""Support V1c en build123d : équivalent au STL OpenSCAD, et libre pour la pince, Jacdac, l'USB-C et les Grove."""
-
-from pathlib import Path
+"""Support V1c : libre pour la pince, Jacdac, l'USB-C et les Grove ; pions et assertions."""
 
 import pytest
 
 pytest.importorskip("build123d")
 
-import numpy as np  # noqa: E402
-
 from cad import carte, support  # noqa: E402
 from cad.parametres import PARAMS  # noqa: E402
 
-STL = Path(__file__).resolve().parents[2] / "stl"
-VIDE = 1e-3  # mm³ : en dessous, une intersection est considérée comme vide
-
-
-def stl_boite_volume(chemin):
-    """Boîte englobante (min, max) et volume d'un STL ASCII ou binaire."""
-    donnees = Path(chemin).read_bytes()
-    if donnees[:5] == b"solid" and b"facet" in donnees[:400]:
-        sommets = [
-            [float(v) for v in ligne.split()[1:4]]
-            for ligne in donnees.decode().splitlines()
-            if ligne.strip().startswith("vertex")
-        ]
-        triangles = np.array(sommets).reshape(-1, 3, 3)
-    else:
-        n = int(np.frombuffer(donnees[80:84], "<u4")[0])
-        type_facette = np.dtype([("n", "<f4", 3), ("v", "<f4", (3, 3)), ("a", "<u2")])
-        triangles = np.frombuffer(donnees[84 : 84 + 50 * n], dtype=type_facette)["v"].astype(float)
-    volumes = np.einsum("ij,ij->i", triangles[:, 0], np.cross(triangles[:, 1], triangles[:, 2])) / 6
-    centres = triangles.sum(axis=1) / 4  # tétraèdres (origine, v0, v1, v2)
-    points = triangles.reshape(-1, 3)
-    return points.min(0), points.max(0), volumes.sum(), (volumes[:, None] * centres).sum(0) / volumes.sum()
-
-
-def verifier_equivalence(piece, stl, centre_tolerance=1e-3, boite_tolerance=0.01, volume_tolerance=2e-4):
-    from build123d import CenterOf
-
-    mini, maxi, volume, centre = stl_boite_volume(STL / stl)
-    boite = piece.bounding_box()
-    assert (boite.min.X, boite.min.Y, boite.min.Z) == pytest.approx(tuple(mini), abs=boite_tolerance)
-    assert (boite.max.X, boite.max.Y, boite.max.Z) == pytest.approx(tuple(maxi), abs=boite_tolerance)
-    # tolérance : les cercles d'OpenSCAD sont des polygones à 96 côtés ($fn), ceux de build123d de vrais arcs
-    assert piece.volume == pytest.approx(volume, rel=volume_tolerance)
-    # le centre de masse voit un détail déplacé sans changement de volume (poche, écrou, nervure)
-    c = piece.center(CenterOf.MASS)
-    assert (c.X, c.Y, c.Z) == pytest.approx(tuple(centre), abs=centre_tolerance)
+from outils_stl import VIDE  # noqa: E402
 
 
 @pytest.fixture(scope="module")
 def support_v1c():
     return support.support_v1c(PARAMS)
-
-
-def test_support_equivalent():
-    verifier_equivalence(support.support_v1c_a_plat(PARAMS), "support-v1c.stl")
-
-
-def test_gabarit_carte_equivalent():
-    # presque tout en bords courbes : la facettisation d'OpenSCAD ($fn = 96) déplace le centre de masse de ~2 µm
-    verifier_equivalence(support.gabarit_carte_a_plat(PARAMS), "gabarit-carte.stl", centre_tolerance=3e-3)
 
 
 def test_pince_ne_touche_pas_le_support(support_v1c):

@@ -1,4 +1,4 @@
-"""Paramètres de la potence photo STeaMi (mm), repris de scad/parametres.scad. Sources : ../releves.md.
+"""Paramètres de la potence photo STeaMi (mm), Sources : ../releves.md.
 
 Repère : origine sur l'axe optique au niveau du dessus du circuit de la carte ; +X de l'objectif vers
 la patte de la tête (vers le montant) ; +Z en haut.
@@ -243,7 +243,7 @@ class Params:
             - self.jeu_ecrou
         )
 
-    # --- Grandeurs dérivées : carte (scad/carte.scad) --------------------------------------
+    # --- Grandeurs dérivées : carte --------------------------------------
     @property
     def carte_bbox(self):
         return contour.lire()[0]
@@ -271,7 +271,7 @@ class Params:
             self.decalage_carte[1] + qx * math.sin(a) + qy * math.cos(a),
         )
 
-    # --- Grandeurs dérivées : support interchangeable (scad/potence_corps.scad) ------------
+    # --- Grandeurs dérivées : support interchangeable ------------
     @cached_property
     def cuvette_coins(self):
         (x0, y0), (x1, y1) = self.carte_bbox

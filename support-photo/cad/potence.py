@@ -1,4 +1,4 @@
-"""Potence assemblée et champ de la caméra (scad/potence_corps.scad)."""
+"""Potence assemblée et champ de la caméra."""
 
 from build123d import Pos, Rectangle, loft
 

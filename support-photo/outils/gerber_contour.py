@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Extrait le contour extérieur d'une carte depuis un Gerber de contour (RS-274X).
 
-Usage : gerber_contour.py <fichier.GKO> <sortie.scad>
+Usage : gerber_contour.py <fichier.GKO> <sortie.json>
 
-Le fichier OpenSCAD produit définit `carte_contour` (liste de points [x, y]
-en mm, repère du Gerber, sens trigonométrique) et `carte_bbox`.
+Le fichier JSON produit contient `contour` (liste de points [x, y] en mm,
+repère du Gerber, sens trigonométrique) et `bbox` ; cad/contour.py le lit.
 """
 
 import math
@@ -207,16 +207,18 @@ def contour_exterieur(segments):
     return contour
 
 
-def ecrire_scad(points, chemin):
+def ecrire_json(points, chemin):
+    import json
+
     xs = [p[0] for p in points]
     ys = [p[1] for p in points]
-    corps = ",\n".join(f"  [{x:.4f}, {y:.4f}]" for x, y in points[:-1])
-    Path(chemin).write_text(
-        "// Généré par outils/gerber_contour.py depuis donnees/STeaMi.GKO : ne pas modifier.\n"
-        "// Repère du Gerber (mm) : centre du bout arrondi à l'origine, +Y vers le bout arrondi.\n"
-        f"carte_bbox = [[{min(xs):.4f}, {min(ys):.4f}], [{max(xs):.4f}, {max(ys):.4f}]];\n"
-        f"carte_contour = [\n{corps}\n];\n"
-    )
+    donnees = {
+        "source": "Généré par outils/gerber_contour.py depuis donnees/STeaMi.GKO : ne pas modifier.",
+        "repere": "Repère du Gerber (mm) : centre du bout arrondi à l'origine, +Y vers le bout arrondi.",
+        "bbox": [[round(min(xs), 4), round(min(ys), 4)], [round(max(xs), 4), round(max(ys), 4)]],
+        "contour": [[round(x, 4), round(y, 4)] for x, y in points[:-1]],
+    }
+    Path(chemin).write_text(json.dumps(donnees, indent=1) + "\n")
 
 
 def main(argv):
@@ -224,7 +226,7 @@ def main(argv):
         print(__doc__, file=sys.stderr)
         return 2
     contour = contour_exterieur(lire_segments(argv[1]))
-    ecrire_scad(contour, argv[2])
+    ecrire_json(contour, argv[2])
     return 0
 
 

@@ -1,4 +1,4 @@
-"""Bras : empreinte de la tête de caméra (scad/tete.scad).
+"""Bras : empreinte de la tête de caméra.
 
 Plateau, bords, ouverture de l'anneau, plot sous la patte avec trou M5 et logement d'écrou (ouvert
 sur +X), et deux trous M5 pour fixer le bras sur le montant.

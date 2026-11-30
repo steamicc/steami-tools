@@ -32,7 +32,7 @@ def oblong(entraxe, d, h):
 def ecrou_balaye(plats, h, angle=0):
     """Écrou hexagonal (plats face à ±Y) balayé de l'axe sur 40 mm selon +X, puis tourné de angle.
 
-    Comme ecrou_balaye() de scad/tete.scad : hull de deux cylindres à 6 facettes, sommet sur +X.
+    Hull de deux cylindres à 6 facettes, sommet sur +X.
     """
     import math
 
