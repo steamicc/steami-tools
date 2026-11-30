@@ -7,7 +7,7 @@
 **Architecture :**
 - `support-photo/cad/parametres.py` : une `dataclass` gelée `Params`, avec les valeurs de base et les grandeurs dérivées en propriétés, et un objet `PARAMS` par défaut.
 - `cad/carte.py` et `cad/support.py` prennent un `Params`.
-- Les tests sont sous `tests/cad/`. Ils sont ignorés si build123d manque (`pytest.importorskip`), pour que la suite OpenSCAD tourne encore sous le Python 3.14 du poste.
+- Les tests sont sous `tests/modele/`. Ils sont ignorés si build123d manque (`pytest.importorskip`), pour que la suite OpenSCAD tourne encore sous le Python 3.14 du poste.
 
 **Tech Stack :** Python 3.12, build123d 0.13.0, pytest, numpy.
 
@@ -43,7 +43,7 @@
 
 ### Task 2 : carte et support V1c
 
-**Files :** `cad/formes.py` (boîte, cylindre, plaque), `cad/carte.py`, `cad/support.py`, `tests/cad/conftest.py`, `tests/cad/test_support.py`.
+**Files :** `cad/formes.py` (boîte, cylindre, plaque), `cad/carte.py`, `cad/support.py`, `tests/modele/test_support.py`, `.github/workflows/ci.yml` (job `modele`).
 
 - [ ] Tests en rouge :
   - `test_support_equivalent` : boîte et volume de `support_a_plat()` égaux à ceux de `stl/support-v1c.stl` ;
@@ -53,4 +53,5 @@
   - `test_place_usb` : la fiche USB (boîte de `controle_usb`) ne touche pas le support ;
   - `test_place_grove`.
 - [ ] Implémenter `cuvette(p)`, `pince_j8(p)`, `jacdac_connecteurs(p)`, `support_v1c(p)`, `gabarit_carte(p)` et les versions « à plat ».
-- [ ] Tests verts, suite complète, ruff. Commit, PR.
+- [ ] Job CI `modele` : Python 3.12, `astral-sh/setup-uv` avec cache indexé sur `support-photo/requirements.txt`, `uv pip install -r`, puis `pytest -q support-photo/tests/modele`.
+- [ ] Tests verts, suite complète, ruff. Commit, PR. Prévenir steamicc-26 et Unification CI du nouveau job.

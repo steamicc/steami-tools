@@ -39,8 +39,7 @@ simples à tester.
 - Aucune modification de forme pendant la migration. Les corrections en
   attente (par exemple les mineurs différés des PR précédentes) passent dans
   des PR séparées, après la bascule.
-- Pas de tests dans la CI exigée de steami-tools : build123d pèse environ
-  900 Mo et demande Python 3.12. Le check exigé reste le lint.
+
 
 ## Anti-objectifs
 
@@ -69,6 +68,20 @@ simples à tester.
 - Le README explique l'installation avec `uv venv --python 3.12` puis
   `uv pip install -r requirements.txt`.
 - L'environnement local est `~/sandbox/venvs/build123d`, hors du dépôt.
+
+### CI (demande de l'utilisateur, 2026-11-30)
+
+- La CI de steami-tools **lance les tests du modèle build123d** et **met les
+  dépendances en cache**. Un nouveau job installe Python 3.12 et les
+  dépendances avec `uv`, puis lance `pytest support-photo/tests/modele`.
+  - Le cache `uv` est indexé sur `support-photo/requirements.txt`, pour éviter
+    de retélécharger les 900 Mo de build123d à chaque PR.
+- Les tests OpenSCAD restants ne tournent pas en CI : ils demandent OpenSCAD
+  2021.01 et une police précise, et disparaissent avec la PR 5. Les tests
+  d'équivalence sont dans le même cas, puisqu'ils lisent les STL OpenSCAD
+  versionnés.
+- Le job s'appelle `modele`. Rendre son contexte obligatoire dans le ruleset
+  de main est fait avec la session qui gère les rulesets (steamicc-26).
 
 ### Organisation du code (`support-photo/cad/`)
 
