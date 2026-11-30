@@ -12,7 +12,7 @@ import sys
 from pathlib import Path
 
 RACINE = Path(__file__).resolve().parents[1]
-PLANS = ("bras", "socle", "poteau")
+PLANS = ("bras", "socle", "support", "poteau")
 STYLE_OPENSCAD = 'stroke="black" fill="lightgray" stroke-width="0.5"'
 STYLE_PLAN = 'fill="black" stroke="none"'
 

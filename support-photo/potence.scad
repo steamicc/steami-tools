@@ -64,9 +64,9 @@ if (piece == "gabarit" || piece == "bras") {
         translate(decalage_controle) poteau();
     }
 } else if (piece == "gabarit_carte") {
-    // essai rapide de la cuvette : le socle réduit à 6 mm autour de la carte
-    translate([0, 0, socle_epaisseur]) difference() {
-        translate([0, 0, -socle_epaisseur]) linear_extrude(socle_epaisseur) offset(r = 6) carte_2d();
+    // essai rapide de la cuvette : le support réduit à 6 mm autour de la carte
+    translate([0, 0, support_epaisseur]) difference() {
+        translate([0, 0, -support_epaisseur]) linear_extrude(support_epaisseur) offset(r = 6) carte_2d();
         cuvette();
     }
 } else if (piece == "potence") {
