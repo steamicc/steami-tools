@@ -73,7 +73,8 @@ def exporter_stl(dossier=RACINE / "stl", p=PARAMS):
     dossier.mkdir(parents=True, exist_ok=True)
     for nom, fabriquer in pieces(p).items():
         chemin = dossier / f"{nom}.stl"
-        export_stl(fabriquer(), str(chemin))
+        if not export_stl(fabriquer(), str(chemin)):
+            raise RuntimeError(f"échec de l'export de {chemin}")
         print(chemin)
 
 

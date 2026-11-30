@@ -23,7 +23,10 @@ def triangles(chemin):
 
 
 def triangles_tries(chemin):
-    """Triangles triés : deux exports du même solide donnent le même tableau, quel que soit l'ordre."""
+    """Triangles triés : deux exports du même solide donnent le même tableau, quel que soit l'ordre.
+
+    La comparaison est exacte : le maillage d'OCCT est déterministe pour une version donnée du noyau
+    (épinglée dans requirements.txt). Après une mise à jour du noyau, régénérer les STL.
+    """
     t = triangles(chemin)
-    t = np.sort(t.reshape(len(t), 9).round(4).view([("", float)] * 9), axis=0)
-    return t
+    return np.sort(t.reshape(len(t), 9).copy().view([("", float)] * 9), axis=0)

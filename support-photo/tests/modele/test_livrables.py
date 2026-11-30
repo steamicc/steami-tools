@@ -94,14 +94,21 @@ def test_fond_blanc():
         assert 'fill="white"' in (RACINE / "plans" / f"{plan}.svg").read_text()
 
 
+@pytest.fixture(scope="module")
+def stl_regeneres(tmp_path_factory):
+    from cad.exporter import exporter_stl
+
+    dossier = tmp_path_factory.mktemp("stl")
+    exporter_stl(dossier)
+    return dossier
+
+
 @pytest.mark.parametrize("nom", list(pieces()))
-def test_stl_a_jour(nom, tmp_path):
+def test_stl_a_jour(nom, stl_regeneres):
     # les STL versionnés (stl/) doivent être régénérés après toute modification : python -m cad.exporter --stl
-    from build123d import export_stl
     from outils_stl import triangles_tries
 
-    chemin = tmp_path / f"{nom}.stl"
-    export_stl(pieces()[nom](), str(chemin))
-    regenere, versionne = triangles_tries(chemin), triangles_tries(RACINE / "stl" / f"{nom}.stl")
-    assert len(regenere) == len(versionne), "STL périmé : lancer python -m cad.exporter --stl"
-    assert (regenere == versionne).all(), "STL périmé : lancer python -m cad.exporter --stl"
+    versionne = RACINE / "stl" / f"{nom}.stl"
+    assert versionne.exists(), f"{versionne} manquant : lancer python -m cad.exporter --stl"
+    regenere, attendu = triangles_tries(stl_regeneres / f"{nom}.stl"), triangles_tries(versionne)
+    assert len(regenere) == len(attendu) and (regenere == attendu).all(), "STL périmé : lancer python -m cad.exporter --stl"

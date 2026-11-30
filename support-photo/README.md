@@ -166,15 +166,15 @@ connecteur micro:bit, d'où sort le fil.
 J8 (SWD de la puce d'interface DAPLink, un STM32F103 : bootloader et firmware DAPLink) est au bord de la carte, du côté opposé au poteau. La
 pince pogo (pas de 1,27 mm) de la ST-Link se ferme sur ce bord : sa mâchoire
 du bas passe dans la rainure du support V1c, et la pince dépasse du socle d'environ
-20 mm. Le contrôle `controle_pince` vérifie qu'une pince de 60,63 × 16,22 mm,
-fermée sur la carte, ne touche aucune pièce.
+20 mm. Un test (`test_pince_et_jacdac_dans_la_potence`) vérifie qu'une pince de
+60,63 × 16,22 mm, fermée sur la carte, ne touche aucune pièce.
 
 ## Câble Jacdac
 
 Les ergots Jacdac J5 et J6, de part et d'autre de l'écran, restent
 accessibles : une rainure ouverte vers le haut loge le connecteur branché
 (14,15 × 9,53 × 5,03 mm, avec 1 mm de jeu) sur 20 mm au-delà du bord de la
-carte. Le câble se relève ensuite. Le contrôle `controle_jacdac` le vérifie.
+carte. Le câble se relève ensuite. Le même test le vérifie.
 
 ## Plans cotés et STEP
 
@@ -198,7 +198,7 @@ vérifie qu'ils sont à jour.
 Les valeurs des cotes de chaque plan sont relevées dans `plans/<pièce>.cotes.json`.
 
 ```bash
-~/venvs/build123d/bin/python -m cad.exporter
+cd support-photo && ~/venvs/build123d/bin/python -m cad.exporter
 ```
 
 ## Modifier le modèle
@@ -230,7 +230,7 @@ VIRTUAL_ENV=~/venvs/build123d uv pip install -r requirements.txt
 Exporter toutes les pièces (STL et STEP) et les plans :
 
 ```bash
-~/venvs/build123d/bin/python -m cad.exporter          # ou --stl, --step, --plans
+cd support-photo && ~/venvs/build123d/bin/python -m cad.exporter   # ou --stl, --step, --plans
 ```
 
 Une variante se crée sans toucher au fichier, par exemple une cale de 3 mm :

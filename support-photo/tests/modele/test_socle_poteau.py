@@ -120,9 +120,8 @@ def test_vis_de_patte_ne_bute_pas_sur_le_montant(le_poteau):
 
 def test_poteau_inchange():
     # le poteau ne dépend pas de l'épaisseur du socle
-    assert poteau.poteau(replace(PARAMS, socle_epaisseur=20)).volume == pytest.approx(
-        poteau.poteau(PARAMS).volume, rel=1e-9
-    )
+    a, b = poteau.poteau(PARAMS), poteau.poteau(replace(PARAMS, socle_epaisseur=20))
+    assert ((a - b) + (b - a)).volume < VIDE
 
 
 # --- Assertions ---------------------------------------------------------------------------
