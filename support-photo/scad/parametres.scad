@@ -76,7 +76,12 @@ jeu_support = 0.2;              // entre le support et les parois du logement
 logement_x_max = 44;            // paroi du logement côté poteau ; ouvert côtés -X et +Y
 pion = [4, 3];                  // pions de placement : diamètre, hauteur (imprimés avec le socle)
 jeu_pion = 0.2;
-boutonniere = 2;                // la boutonnière du pion 2 laisse ±2 mm selon X
+boutonniere = 2;
+boussole = 20;                  // repère : boussole bouton Ø 20 (cote nominale, à mesurer à réception)
+niveau = [32, 7];               // repère : niveau à bulle 32 × 7, couché selon X (cote nominale)
+reperes_x = [41, -25];          // centres de la boussole et du niveau, dans la bande du bas du champ
+jeu_repere = 0.15;
+repere_profondeur = 2;          // creux des repères dans le dessus du socle                // la boutonnière du pion 2 laisse ±2 mm selon X
 socle_min = [158, 120];         // [grand côté, petit côté] : couvre le champ jusqu'à objectif_carte = 126 (poteau réimprimé plus haut)
 decalage_carte = [0, 0];        // [x, y] : décaler la carte sous l'objectif
 doigt_rayon = 9;                // encoches pour saisir la carte

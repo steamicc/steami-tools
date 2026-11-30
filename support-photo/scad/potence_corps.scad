@@ -8,7 +8,20 @@ cuvette_coins = [for (p = [carte_bbox[0], carte_bbox[1], [carte_bbox[0][0], cart
     carte_point(p)];
 cuvette_y_min = min([for (c = cuvette_coins) c[1]]) - jeu_carte;
 logement = [[-socle_xy[0] / 2 - 1, cuvette_y_min - 2], [logement_x_max, socle_xy[1] / 2 + 1]];
-pions = [for (x = [5, -50]) [x, logement[0][1] + 2.5]];   // pion 1 : trou rond ; pion 2 : boutonnière
+pions = [for (x = [5, -50]) [x, logement[0][1] + 2.5]];
+
+// Image réelle avec la cale nominale de 3 mm, sans marge : les repères doivent y être entiers.
+image_reelle_sol = champ_ref * (z_objectif + 3) / champ_ref_distance;
+image_reelle = capteur_rotation == 90 ? [image_reelle_sol[1], image_reelle_sol[0]] : image_reelle_sol;
+reperes_y = (logement[0][1] - image_reelle[1] / 2) / 2;     // milieu de la bande du bas
+// demi-étendues des repères (objets nominaux) : boussole, niveau
+reperes_demi = [[boussole / 2, boussole / 2], [niveau[0] / 2, niveau[1] / 2]];
+for (i = [0, 1]) {
+    assert(abs(reperes_x[i]) + reperes_demi[i][0] <= image_reelle[0] / 2
+           && reperes_y - reperes_demi[i][1] >= -image_reelle[1] / 2,
+           "repère hors de l'image (cale nominale de 3 mm)");
+    assert(reperes_y + reperes_demi[i][1] + jeu_repere <= logement[0][1], "repère sur le logement du support");
+}   // pion 1 : trou rond ; pion 2 : boutonnière
 
 assert(socle_xy[0] >= champ_xy[0] && socle_xy[1] >= champ_xy[1], "le socle ne couvre pas le champ");
 assert(
@@ -117,6 +130,13 @@ module support_v1c() {
     }
 }
 
+// Boussole et niveau (objets nominaux, élargis de e), du dessus du socle sur la hauteur h vers le bas.
+module reperes_creux(e, h) {
+    translate([reperes_x[0], reperes_y, -repere_profondeur]) cylinder(d = boussole + 2 * e, h = h);
+    translate([reperes_x[1] - niveau[0] / 2 - e, reperes_y - niveau[1] / 2 - e, -repere_profondeur])
+        cube([niveau[0] + 2 * e, niveau[1] + 2 * e, h]);
+}
+
 module socle() {
     // pions de placement du support, sur le fond du logement
     for (p = pions) translate([p[0], p[1], -support_epaisseur - 0.01]) cylinder(d = pion[0], h = pion[1] + 0.01);
@@ -126,6 +146,7 @@ module socle() {
         translate([logement[0][0], logement[0][1], -support_epaisseur])
             cube([logement[1][0] - logement[0][0], logement[1][1] - logement[0][1], support_epaisseur + 1]);
         batterie_logement();
+        reperes_creux(jeu_repere, repere_profondeur + 1);
         // empreinte de la semelle du poteau
         translate([0, 0, z_semelle]) linear_extrude(empreinte_profondeur + 1) offset(r = jeu_semelle) semelle_2d();
         // vis du poteau, têtes dans des lamages par le dessous

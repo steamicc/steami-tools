@@ -197,3 +197,20 @@ def test_vis_du_pied_trop_longue_pour_le_trou():
 def test_fil_de_batterie_passe():
     # le tunnel du fil est continu du creux sous la carte à la poche, à travers support et socle
     assert est_vide("controle_tunnel")
+
+
+def test_reperes_dans_l_image():
+    # boussole et niveau doivent rester dans l'image réelle (cale nominale de 3 mm)
+    with pytest.raises(ErreurOpenSCAD, match="repère hors de l'image"):
+        rendre("socle", boussole=30)
+
+
+def test_reperes_hors_du_logement():
+    # leurs creux ne doivent pas mordre sur le logement du support
+    with pytest.raises(ErreurOpenSCAD, match="repère sur le logement"):
+        rendre("socle", jeu_repere=1)
+
+
+def test_creux_des_reperes():
+    # boussole Ø 20 et niveau 32 × 7 posés dans leurs creux : ils ne touchent pas le socle
+    assert est_vide("controle_reperes")

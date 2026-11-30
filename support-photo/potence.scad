@@ -42,6 +42,12 @@ if (piece == "gabarit" || piece == "bras") {
         }
         batterie_tunnel();
     }
+} else if (piece == "controle_reperes") {
+    // boussole et niveau posés au fond de leurs creux : doit être vide
+    intersection() {
+        socle();
+        reperes_creux(0, repere_profondeur);
+    }
 } else if (piece == "poteau") {
     // poteau debout sur sa semelle
     translate([0, 0, empreinte_profondeur]) poteau();
