@@ -35,7 +35,25 @@ module cuvette() {
         // rainure de la pince SWD sur J8 : de sous le bord de la carte jusqu'hors du socle
         repere_j8() translate([-pince_bout - 3, -(pince[1] / 2 + jeu_pince), -z_creux])
             cube([200, pince[1] + 2 * jeu_pince, z_creux + 1]);
+        // rainures des connecteurs Jacdac, ouvertes vers le haut : le câble se relève au-delà
+        for (p = jacdac_gerber) repere_jacdac(p)
+            translate([-6, -(jacdac[1] / 2 + jeu_jacdac), -(pcb_epaisseur + jacdac[2] + 1)])
+                cube([6 + 20, jacdac[1] + 2 * jeu_jacdac, pcb_epaisseur + jacdac[2] + 2]);
     }
+}
+
+// Repère d'un ergot Jacdac (repère du Gerber) : origine sur le bord de la carte, +X vers l'extérieur.
+module repere_jacdac(p) {
+    s = sign(p[0]);
+    bord = s > 0 ? carte_bbox[1][0] : -carte_bbox[0][0];
+    translate([s * bord, p[1]]) rotate(s > 0 ? 0 : 180) children();
+}
+
+// Connecteurs Jacdac branchés sur J5 et J6 (repère du Gerber) : servent au contrôle.
+module jacdac_connecteurs() {
+    for (p = jacdac_gerber) repere_jacdac(p)
+        translate([-jacdac_recouvrement, -jacdac[1] / 2, -pcb_epaisseur - jacdac[2]])
+            cube([jacdac[0], jacdac[1], pcb_epaisseur + 2 * jacdac[2]]);
 }
 
 // Repère de J8 (dans le repère du Gerber) : +X vers l'extérieur de la carte, perpendiculaire aux pastilles.

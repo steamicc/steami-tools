@@ -152,3 +152,8 @@ def test_semelle_chanfreinee():
 def test_pince_sur_j8():
     # pince pogo de la ST-Link fermée sur J8, carte posée : ne touche ni le socle, ni le poteau, ni le bras
     assert est_vide("controle_pince")
+
+
+def test_connecteurs_jacdac():
+    # câble Jacdac branché sur J5 et J6, carte posée : le connecteur ne touche aucune pièce
+    assert est_vide("controle_jacdac")

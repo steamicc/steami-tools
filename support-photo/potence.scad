@@ -171,6 +171,12 @@ if (piece == "gabarit" || piece == "bras") {
         potence();
         repere_carte() pince_j8();
     }
+} else if (piece == "controle_jacdac") {
+    // connecteurs Jacdac branchés sur J5 et J6, carte posée : doit être vide
+    intersection() {
+        potence();
+        repere_carte() jacdac_connecteurs();
+    }
 } else {
     assert(false, str("pièce inconnue : ", piece));
 }

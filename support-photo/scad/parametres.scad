@@ -102,6 +102,12 @@ pince_machoire = 5.24;          // mâchoire du bas, sous le circuit
 pince_bout = 3;                 // estimation : bout des mâchoires au-delà de J8, vers l'intérieur de la carte
 jeu_pince = 1;
 
+// --- Jacdac (pied à coulisse, 2026-11-30) --------------------------------
+jacdac_gerber = [[26.233, 0], [-26.2325, 0]]; // J6, J5 (pick and place de la V1c, repère Gerber)
+jacdac = [14.15, 9.53, 5.03];   // connecteur : longueur jusqu'au câble, largeur, épaisseur
+jacdac_recouvrement = 4;        // estimation : longueur du connecteur engagée sur la carte
+jeu_jacdac = 1;
+
 // --- Champ de la caméra -------------------------------------------------
 champ_ref = [140.6, 105.4];     // mesuré à champ_ref_distance de l'objectif
 champ_ref_distance = 119;
