@@ -54,6 +54,27 @@ def poteau():
     return rendre_plan("poteau")
 
 
+@pytest.fixture(scope="module")
+def support():
+    return rendre_plan("support")
+
+
+@pytest.mark.parametrize(
+    ("nom", "attendu"),
+    [
+        ("socle_epaisseur", 16),
+        ("logement_profondeur", 13),
+        ("empreinte_profondeur", 5),
+        ("empreinte_largeur", 44 + 2 * 0.2),
+        ("pions_entraxe", 55),
+        ("boussole_creux", 20 + 2 * 0.15),
+    ],
+)
+def test_cotes_du_socle(socle, nom, attendu):
+    _, cotes = socle
+    assert cotes[nom][0] == pytest.approx(attendu, abs=0.01)
+
+
 @pytest.mark.parametrize(
     ("nom", "attendu"),
     [
@@ -62,13 +83,13 @@ def poteau():
         ("rainure_usb", 14),
         ("creux", 11),
         ("cuvette_profondeur", 1.6),
-        ("empreinte_profondeur", 5),
-        ("socle_epaisseur", 14),
-        ("empreinte_largeur", 44 + 2 * 0.2),
+        ("support_epaisseur", 13),
+        ("trou_pion", 4 + 2 * 0.1),
+        ("boutonniere_longueur", 4 + 2 * 0.1 + 2 * 2),
     ],
 )
-def test_cotes_du_socle(socle, nom, attendu):
-    _, cotes = socle
+def test_cotes_du_support(support, nom, attendu):
+    _, cotes = support
     assert cotes[nom][0] == pytest.approx(attendu, abs=0.01)
 
 
@@ -86,7 +107,7 @@ def test_cotes_du_poteau(poteau, nom, attendu):
     assert cotes[nom][0] == pytest.approx(attendu, abs=0.01)
 
 
-@pytest.mark.parametrize("plan", ["bras", "socle", "poteau"])
+@pytest.mark.parametrize("plan", ["bras", "socle", "support", "poteau"])
 def test_svg_a_jour(plan, tmp_path):
     # les SVG versionnés dans plans/ doivent être régénérés après toute modification du modèle :
     # python3 outils/plans.py

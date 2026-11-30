@@ -21,7 +21,10 @@ cadrage, et la carte se change en quelques secondes.
 
 ## Principe
 
-La potence se compose de trois pièces assemblées une fois pour toutes :
+La potence sert de banc de test : la caméra contrôle visuellement la carte
+pendant les essais des briques logicielles. Elle se compose de trois pièces
+assemblées une fois pour toutes, et d'un support interchangeable propre à
+chaque type de carte :
 
 - **le bras** (`stl/gabarit.stl`) : une empreinte de la tête de caméra. La
   tête y repose à plat, côté objectif, ce qui garantit son horizontalité.
@@ -32,18 +35,30 @@ La potence se compose de trois pièces assemblées une fois pour toutes :
   seule pièce qui fixe la hauteur de la caméra : en cas d'erreur de hauteur,
   il suffit de le réimprimer.
 - **le socle** (`stl/socle.stl`) : il remplit tout le champ de la caméra et
-  sert de fond aux photos. La carte se pose dans une cuvette et repose par
-  les bords du circuit sur un rebord.
-  Le creux sous la carte loge les composants du dessous (buzzer de la
-  V1c, connecteurs Grove de la V1b). Le
-  câble USB-C sort par une rainure. Deux autres rainures laissent brancher la
-  pince SWD sur J8 et un câble Jacdac sur J5 ou J6, carte posée. La batterie LiPo se range dans une poche
-  hors du champ, et son fil passe par un tunnel.
+  sert de fond aux photos. Il est commun à toutes les cartes.
+  - Un logement, ouvert du côté opposé au poteau et du côté du bout arrondi
+    de la carte, reçoit le support de la carte.
+  - Deux pions placent le support au dixième de millimètre.
+  - Dans la bande du bas du champ, deux creux reçoivent les repères du banc :
+    une boussole Ø 20 et un niveau à bulle 32 × 7.
+  - La batterie LiPo se range dans une poche hors du champ.
+  - Il n'y a ni aimant ni acier près de la carte, pour ne pas fausser le
+    magnétomètre ni la boussole.
+- **le support V1c** (`stl/support-v1c.stl`) : il se pose dans le logement,
+  sur les pions, et tient par son poids. La carte se pose dans sa cuvette et
+  repose par les bords du circuit sur un rebord.
+  - Le creux sous la carte loge les composants du dessous (buzzer de la V1c,
+    connecteurs Grove de la V1b).
+  - Des rainures laissent passer le câble USB-C, la pince SWD sur J8 et un
+    câble Jacdac sur J5 ou J6, carte posée.
+  - Le fil de la batterie rejoint la poche du socle par un tunnel.
+  - D'autres supports (V1a, V1b, micro:bit, V2, V1c « usine » avec pointes
+    pogo) se poseront sur les mêmes pions.
 
 Le bras sert aussi de **gabarit d'essai** : l'imprimer en premier permet de
 vérifier l'ajustement de la tête avant de lancer le socle et le poteau,
 plus longs à imprimer. De même, `stl/gabarit-carte.stl` reproduit la cuvette seule (toute la
-profondeur du socle, 6 mm autour de la carte) pour vérifier l'ajustement de la
+épaisseur du support, 6 mm autour de la carte) pour vérifier l'ajustement de la
 carte.
 
 Les cotes de la tête et de la carte, et leur origine, sont dans
@@ -54,7 +69,10 @@ pince SWD, Jacdac) dans
 [`docs/superpowers/specs/2026-11-30-potence-ajustements-design.md`](../docs/superpowers/specs/2026-11-30-potence-ajustements-design.md).
 Les pièces du premier tirage (avant le 2026-11-30) sont toutes à réimprimer :
 la tête réelle est plus petite que celle des premières cotes, et le poteau se
-rapproche de l'objectif avec elle.
+rapproche de l'objectif avec elle. Le support interchangeable
+([`docs/superpowers/specs/2026-11-30-support-interchangeable-design.md`](../docs/superpowers/specs/2026-11-30-support-interchangeable-design.md))
+ne demande de réimprimer que le socle et le support : le poteau et le bras ne
+changent pas.
 
 ## Matériel
 
@@ -71,13 +89,15 @@ rapproche de l'objectif avec elle.
 |---|---|---|---|
 | Bras (gabarit) | `stl/gabarit.stl` | à plat, plateau sur le plateau d'impression | aucun |
 | Socle | `stl/socle.stl` | à plat, dessus vers le haut | aucun |
+| Support V1c | `stl/support-v1c.stl` | à plat, dessous sur le plateau d'impression | aucun |
 | Poteau | `stl/poteau.stl` | debout, semelle sur le plateau d'impression | aucun |
 | Essai de la cuvette | `stl/gabarit-carte.stl` | à plat | aucun |
 | Cales | `stl/cale-1.stl` à `stl/cale-5.stl` | à plat | aucun |
 
 Les fentes des écrous et le tunnel de la batterie sont des ponts de moins de
 9 mm, les plafonds des lamages sous le socle des ponts de 10 mm (lamages de
-6 mm de profondeur pour des têtes de 5 mm). Le socle mesure environ 182 × 158 × 14 mm, le poteau environ
+6 mm de profondeur pour des têtes de 5 mm). Le socle mesure environ 182 × 158 × 16 mm, le support V1c
+104 × 127 × 13 mm, le poteau environ
 55 × 44 × 120 mm.
 
 ## Montage
@@ -101,6 +121,13 @@ Les fentes des écrous et le tunnel de la batterie sont des ponts de moins de
    plot, sous la patte.
 7. Visser la patte avec une vis M5 × 25, sans forcer : la tête doit
    rester à plat dans l'empreinte.
+8. Poser le support de la carte dans le logement du socle, trou rond et
+   boutonnière sur les deux pions. Il n'a pas besoin d'être fixé. Pour
+   changer de type de carte, soulever le support et poser l'autre.
+9. Poser la boussole et le niveau à bulle dans leurs creux, en bas du champ.
+   Les creux sont aussi profonds que les objets (8 et 7 mm, estimés) : ils
+   affleurent, et restent dans l'image à la hauteur nominale de 116 mm. Mesurer
+   les objets à réception et corriger `reperes_hauteur` si besoin.
 
 ## Réglage de la hauteur
 
@@ -136,9 +163,9 @@ connecteur micro:bit, d'où sort le fil.
 
 ## Flasher en SWD, carte posée
 
-J8 (SWD du STM32WB55) est au bord de la carte, du côté opposé au poteau. La
+J8 (SWD de la puce d'interface DAPLink, un STM32F103 : bootloader et firmware DAPLink) est au bord de la carte, du côté opposé au poteau. La
 pince pogo (pas de 1,27 mm) de la ST-Link se ferme sur ce bord : sa mâchoire
-du bas passe dans la rainure du socle, et la pince dépasse du socle d'environ
+du bas passe dans la rainure du support V1c, et la pince dépasse du socle d'environ
 20 mm. Le contrôle `controle_pince` vérifie qu'une pince de 60,63 × 16,22 mm,
 fermée sur la carte, ne touche aucune pièce.
 
@@ -156,7 +183,8 @@ tirage : logement de la tête, plot, cuvette, rainures, empreinte et semelle.
 Ce ne sont pas des plans de fabrication complets.
 
 - [`plans/bras.svg`](plans/bras.svg) : vue de dessus et coupe en long ;
-- [`plans/socle.svg`](plans/socle.svg) : vue de dessus et coupe dans l'axe optique ;
+- [`plans/socle.svg`](plans/socle.svg) : logement, pions, repères, empreinte du poteau, coupe dans l'axe optique ;
+- [`plans/support.svg`](plans/support.svg) : support V1c, avec cuvette, rainures, trou rond et boutonnière, et coupe ;
 - [`plans/poteau.svg`](plans/poteau.svg) : vue de côté, coupes du dessus et de la semelle.
 
 Les cotes sont calculées à partir de `scad/parametres.scad`. Après une
@@ -194,7 +222,9 @@ openscad -o stl/cale-3.stl -D 'piece="cale"' -D cale_epaisseur=3 potence.scad
 ```
 
 Des `assert()` arrêtent le rendu si une cote rend la pièce inutilisable : vis
-trop courte, creux trop profond pour le socle, socle plus petit que le champ,
+trop courte, creux trop profond pour le support, support trop épais pour le socle, socle
+plus petit que le champ, repère hors de l'image ou sur le logement, vis trop
+près du magnétomètre,
 poteau ou semelle dans le champ, empreinte du poteau sur la poche de batterie.
 
 Le contour de la carte vient du Gerber `donnees/STeaMi.GKO` du dépôt

@@ -9,7 +9,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from openscad import ErreurOpenSCAD, bbox, est_vide, facettes, rendre  # noqa: E402
 
-PROFONDEUR_SOCLE = 14  # socle_epaisseur
+PROFONDEUR_SOCLE = 16  # socle_epaisseur : 3 mm de fond sous le support de 13 mm
+SUPPORT_EPAISSEUR = 13
 Z_APPUI_TETE = 116 - 3 + 6.79  # objectif_carte - marge_cale + anneau_saillie (V1c posée : circuit à ~4 mm de la table)
 BORD_HAUTEUR = 6
 EMPREINTE = 5  # empreinte_profondeur : la semelle du poteau s'y emboîte
@@ -90,10 +91,10 @@ def test_bras_pose_a_plat():
 
 
 def test_gabarit_carte():
-    # essai de la cuvette seule : toute la profondeur du socle, 6 mm autour de la carte
+    # essai de la cuvette seule : toute l'épaisseur du support, 6 mm autour de la carte
     (xmin, ymin, zmin), (xmax, ymax, zmax) = bbox(rendre("gabarit_carte"))
     assert zmin == pytest.approx(0, abs=0.01)
-    assert zmax == pytest.approx(PROFONDEUR_SOCLE, abs=0.01)
+    assert zmax == pytest.approx(SUPPORT_EPAISSEUR, abs=0.01)
     # carte 61,1 × 91,7 mm, grand côté sur Y (capteur_rotation = 90), plus 2 × 6 mm
     assert xmax - xmin == pytest.approx(61.1 + 12, abs=0.5)
     assert ymax - ymin == pytest.approx(91.7 + 12, abs=0.5)
@@ -163,3 +164,64 @@ def test_fil_de_batterie_trop_court():
     # le fil (13 cm) sort sous la carte côté connecteur micro:bit : le tunnel doit partir de ce bout
     with pytest.raises(ErreurOpenSCAD, match="fil de batterie"):
         rendre("socle", batterie_position=[58, 30])
+
+
+def test_support_pose_dans_le_logement():
+    # support V1c posé sur ses pions : il ne touche ni le socle ni les pions
+    assert est_vide("controle_support")
+
+
+@pytest.mark.parametrize("decalage", [[0.15, 0], [-0.15, 0], [0, 0.15], [0, -0.15]])
+def test_support_cale(decalage):
+    # décalé de 0,15 mm dans n'importe quelle direction, le support touche une paroi ou un pion (jeu de 0,1 mm)
+    assert not est_vide("controle_jeu_support", decalage_controle=decalage)
+
+
+def test_support_pose_a_plat():
+    (_, _, zmin), (_, _, zmax) = bbox(rendre("support_v1c"))
+    assert zmin == pytest.approx(0, abs=0.01)
+    assert zmax == pytest.approx(SUPPORT_EPAISSEUR, abs=0.01)
+
+
+def test_poteau_inchange():
+    # le socle s'épaissit vers le bas : le poteau déjà imprimé reste bon
+    versionne = Path(__file__).resolve().parents[1] / "stl" / "poteau.stl"
+    assert facettes(rendre("poteau")) == facettes(versionne)
+
+
+def test_vis_du_pied_trop_longue_pour_le_trou():
+    with pytest.raises(ErreurOpenSCAD, match="trou du pied trop court"):
+        rendre("poteau", vis_pied_longueur=30)
+
+
+def test_fil_de_batterie_passe():
+    # le tunnel du fil est continu du creux sous la carte à la poche, à travers support et socle
+    assert est_vide("controle_tunnel")
+
+
+def test_reperes_dans_l_image():
+    # boussole et niveau doivent rester dans l'image réelle (cale nominale de 3 mm)
+    with pytest.raises(ErreurOpenSCAD, match="repère hors de l'image"):
+        rendre("socle", boussole=30)
+
+
+def test_reperes_hors_du_logement():
+    # leurs creux ne doivent pas mordre sur le logement du support
+    with pytest.raises(ErreurOpenSCAD, match="repère sur le logement"):
+        rendre("socle", jeu_repere=1)
+
+
+def test_creux_des_reperes():
+    # boussole Ø 20 et niveau 32 × 7 posés dans leurs creux : ils ne touchent pas le socle
+    assert est_vide("controle_reperes")
+
+
+def test_vis_loin_du_magnetometre():
+    # aucune vis métallique à moins de 60 mm du magnétomètre (U9) : il fausserait la calibration
+    with pytest.raises(ErreurOpenSCAD, match="vis trop près du magnétomètre"):
+        rendre("socle", pied_vis_recul=[-40, 6.5])
+
+
+def test_reperes_affleurent():
+    # boussole et niveau ne dépassent pas du dessus du socle : l'image est jugée à z = 0
+    assert est_vide("controle_reperes_saillie")
