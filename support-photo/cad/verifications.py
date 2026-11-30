@@ -1,10 +1,11 @@
-"""Assertions de la potence (scad/potence_corps.scad), communes à toutes les pièces."""
+"""Assertions de la potence (scad/tete.scad puis scad/potence_corps.scad), communes à toutes les pièces."""
 
 import math
 
 
 def verifier_potence(p):
-    """Assertions de scad/potence_corps.scad, dans le même ordre : lèvent ValueError avec le même message.
+    """Assertions de scad/tete.scad puis de scad/potence_corps.scad, dans le même ordre : lèvent ValueError
+    avec le même message.
 
     Comme en OpenSCAD, elles s'appliquent à toutes les pièces de la potence.
     """

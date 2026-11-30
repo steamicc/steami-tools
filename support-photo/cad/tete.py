@@ -18,7 +18,11 @@ def rectangle(x, y, dx, dy):
 
 
 def corps_face(p):
-    """Contour du corps, vu de dessus, objectif à l'origine (hull du bout arrondi et du rectangle)."""
+    """Contour du corps, vu de dessus, objectif à l'origine.
+
+    OpenSCAD fait le hull du bout arrondi et du rectangle ; l'union est identique parce que le cercle a pour
+    diamètre la largeur du rectangle et son centre sur le bord gauche (tete_rayon = tete_largeur / 2).
+    """
     centre = -p.objectif_depuis_bout + p.tete_rayon
     return Pos(centre, 0) * Circle(p.tete_rayon) + rectangle(
         centre, -p.tete_largeur / 2, p.x_bord_patte - centre, p.tete_largeur

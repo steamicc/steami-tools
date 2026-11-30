@@ -43,7 +43,7 @@ def test_cale_equivalente(e):
 
 
 # --- Bras ---------------------------------------------------------------------------------
-def test_gabarit_mince(bras):
+def test_gabarit_mince():
     b = tete.bras_a_plat(P).bounding_box()
     assert b.min.Z == pytest.approx(0, abs=0.01)
     assert b.max.Z - b.min.Z <= P.plateau_epaisseur + P.plot_hauteur + 1
@@ -53,6 +53,8 @@ def test_logement_tete_aux_cotes_mesurees(bras):
     b = bras.bounding_box()
     assert b.max.Y - b.min.Y == pytest.approx(P.tete_largeur + 2 * (P.jeu_tete + P.bord_epaisseur), abs=0.05)
     assert b.min.X == pytest.approx(-(P.tete_rayon + P.jeu_tete + P.bord_epaisseur), abs=0.05)
+    # le plot va jusqu'au dos du montant (x_dos = 118,34)
+    assert b.max.X >= 118.3
 
 
 def test_passage_du_cable_ouvert(bras):
@@ -136,7 +138,7 @@ def test_socle_couvre_le_champ(assemblee):
 def test_hauteur(assemblee):
     b = assemblee.bounding_box()
     assert b.min.Z == pytest.approx(-P.socle_epaisseur, abs=0.5)
-    assert b.max.Z >= P.z_appui_tete + 6
+    assert b.max.Z >= P.z_appui_tete + P.bord_hauteur
 
 
 def test_ecrous_glissent_jusqu_a_l_axe(assemblee):
@@ -164,6 +166,38 @@ def test_creux_trop_court():
 def test_socle_ne_depend_pas_de_la_hauteur(hauteur):
     # une correction de hauteur, de -10 à +10 mm, ne doit changer que le poteau
     a, b = socle.socle(P), socle.socle(replace(P, objectif_carte=hauteur))
-    assert a.volume == pytest.approx(b.volume, rel=1e-9)
-    assert a.bounding_box().min.X == pytest.approx(b.bounding_box().min.X)
-    assert a.bounding_box().max.X == pytest.approx(b.bounding_box().max.X)
+    assert ((a - b) + (b - a)).volume < VIDE
+
+
+# --- Pièces posées à plat pour l'impression (cotes reprises des tests OpenSCAD) ------------
+def test_socle_pose_a_plat():
+    b = socle.socle_a_plat(P).bounding_box()
+    assert (b.min.Z, b.max.Z) == pytest.approx((0, 16), abs=0.01)
+    # de -60 (bord côté opposé) à x_dos = 118,34, plus 4 mm derrière le poteau
+    assert b.max.X - b.min.X == pytest.approx(60 + 118.34 + 4, abs=0.5)
+
+
+def test_poteau_pose_a_plat():
+    from cad import poteau
+
+    b = poteau.poteau_a_plat(P).bounding_box()
+    assert b.min.Z == pytest.approx(0, abs=0.01)
+    # du fond de l'empreinte (5 mm sous le dessus du socle) au dessous du bras
+    assert b.max.Z == pytest.approx(5 + (116 - 3 + 6.79) - 5, abs=0.01)
+
+
+def test_support_et_gabarit_carte_poses_a_plat():
+    from cad import support
+
+    b = support.support_v1c_a_plat(P).bounding_box()
+    assert (b.min.Z, b.max.Z) == pytest.approx((0, 13), abs=0.01)
+    g = support.gabarit_carte_a_plat(P).bounding_box()
+    assert (g.min.Z, g.max.Z) == pytest.approx((0, 13), abs=0.01)
+    # carte 61,1 × 91,7 mm, grand côté sur Y, plus 2 × 6 mm
+    assert g.max.X - g.min.X == pytest.approx(61.1 + 12, abs=0.5)
+    assert g.max.Y - g.min.Y == pytest.approx(91.7 + 12, abs=0.5)
+
+
+def test_cale_epaisseur_nulle():
+    with pytest.raises(ValueError, match="épaisseur de cale"):
+        cale.cale(replace(P, cale_epaisseur=0))
