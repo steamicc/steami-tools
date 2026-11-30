@@ -202,10 +202,11 @@ python3 outils/plans.py
 Le modèle passe d'OpenSCAD à [build123d](https://build123d.readthedocs.io) (Python), pièce par pièce,
 sans changer de forme : voir
 [`docs/superpowers/specs/2026-11-30-potence-build123d-design.md`](../docs/superpowers/specs/2026-11-30-potence-build123d-design.md).
-Le code est dans `cad/`, ses tests dans `tests/modele/`. Il demande Python 3.12 :
+Le code est dans `cad/`, ses tests dans `tests/modele/`. Il demande Python 3.11 à 3.14 ; la CI utilise
+la 3.13, comme les autres dépôts steamicc :
 
 ```bash
-uv venv --python 3.12 ~/venvs/build123d
+uv venv --python 3.13 ~/venvs/build123d
 VIRTUAL_ENV=~/venvs/build123d uv pip install -r requirements.txt
 ~/venvs/build123d/bin/python -m pytest -q tests/modele
 ```
