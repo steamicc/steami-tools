@@ -14,6 +14,7 @@ cadrage, et la carte se change en quelques secondes.
 - [Prise de vue](#prise-de-vue)
 - [Flasher en SWD, carte posée](#flasher-en-swd-carte-posée)
 - [Câble Jacdac](#câble-jacdac)
+- [Plans cotés](#plans-cotés)
 - [Modifier le modèle](#modifier-le-modèle)
 - [Tests](#tests)
 - [Essais des capteurs](#essais-des-capteurs)
@@ -148,6 +149,24 @@ accessibles : une rainure ouverte vers le haut loge le connecteur branché
 (14,15 × 9,53 × 5,03 mm, avec 1 mm de jeu) sur 20 mm au-delà du bord de la
 carte. Le câble se relève ensuite. Le contrôle `controle_jacdac` le vérifie.
 
+## Plans cotés
+
+Un plan par pièce donne les cotes à vérifier au pied à coulisse sur un
+tirage : logement de la tête, plot, cuvette, rainures, empreinte et semelle.
+Ce ne sont pas des plans de fabrication complets.
+
+- [`plans/bras.svg`](plans/bras.svg) : vue de dessus et coupe en long ;
+- [`plans/socle.svg`](plans/socle.svg) : vue de dessus et coupe dans l'axe optique ;
+- [`plans/poteau.svg`](plans/poteau.svg) : vue de côté, coupes du dessus et de la semelle.
+
+Les cotes sont calculées à partir de `scad/parametres.scad`. Après une
+modification du modèle, régénérer les plans (un test vérifie qu'ils sont à
+jour) :
+
+```bash
+python3 outils/plans.py
+```
+
 ## Modifier le modèle
 
 Le modèle est en OpenSCAD (version 2021.01). L'outil de contour et les tests
@@ -162,6 +181,9 @@ sont en Python 3 et demandent numpy, Pillow et pytest.
 | `scad/carte.scad` | placement de la carte et cuvette |
 | `scad/potence_corps.scad` | socle, poteau, assemblage, champ de la caméra |
 | `scad/cale.scad` | cales de hauteur |
+| `plans.scad` | plans cotés : la variable `plan` choisit la pièce |
+| `scad/cotes.scad` | cotation des plans (cotes, flèches, axe optique) |
+| `outils/plans.py` | génère `plans/*.svg` en noir sur fond blanc |
 | `scad/carte_contour.scad` | contour de la carte, généré |
 
 Exporter une pièce :
