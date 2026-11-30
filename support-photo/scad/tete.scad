@@ -5,7 +5,7 @@
 
 assert(bord_hauteur - cale_epaisseur >= 4, "bord trop bas : la cale ne laisse pas 4 mm de bord autour de la tête");
 assert(
-    vis_longueur >= patte_epaisseur + cale_epaisseur + ecrou_profondeur + ecrou_epaisseur + 1,
+    vis_longueur >= patte_epaisseur - patte_lamage + cale_epaisseur + ecrou_profondeur + ecrou_epaisseur + 1,
     "vis trop courte : elle doit dépasser de l'écrou d'au moins 1 mm"
 );
 

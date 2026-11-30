@@ -10,25 +10,26 @@ objectif_carte = 116;   // face vitrée de l'objectif -> dessus du circuit, avec
 marge_cale = 3;         // la potence est dessinée plus basse d'autant ; la cale nominale la compense
 cale_epaisseur = 0;     // cale glissée sous la tête (0 à 5 mm) : sert au calcul de la vis
 
-// --- Tête de la caméra ---------------------------------------------------
-tete_longueur = 111;
-tete_largeur = 55;
-tete_epaisseur = 22.5;           // photo de profil avec règle posée dessus (2e mesure)
-tete_rayon = 27.5;              // bout arrondi, opposé à la patte
-objectif_depuis_bout = 26;      // centre de l'objectif -> bout arrondi
-anneau_diametre = 52;
-anneau_saillie = 7;             // l'anneau dépasse sous la face du corps
+// --- Tête de la caméra (pied à coulisse, 2026-11-30) ----------------------
+tete_longueur = 100.06;
+tete_largeur = 49.76;
+tete_epaisseur = 17.08;         // corps seul, sans l'anneau
+tete_rayon = tete_largeur / 2;  // bout arrondi, opposé à la patte
+objectif_depuis_bout = tete_rayon; // choix : anneau concentrique au bout arrondi (photo du dessous)
+anneau_diametre = 47.74;
+anneau_saillie = 23.87 - 17.08; // l'anneau dépasse sous la face du corps (corps + anneau - corps)
 ouverture_anneau = anneau_diametre + 3;
 
-// --- Patte de fixation ---------------------------------------------------
-patte_largeur = 18;
-patte_longueur = 45;
-patte_epaisseur = 7.5;          // partie percée, affleure la face des boutons
-patte_decalage = 2.5;           // décalage de l'axe de la patte, vers +Y
-trou_depuis_bout = 12;
+// --- Patte de fixation (pied à coulisse, 2026-11-30) ---------------------
+patte_largeur = 16.39;
+patte_longueur = 40.76;         // depuis le corps
+patte_epaisseur = 7.48;         // partie percée, affleure la face des boutons
+patte_decalage = 0;             // choix : patte centrée sur le corps (photo du dessous)
+patte_lamage = 4.5;             // profondeur du lamage (Ø 8,8) : la vis ne serre que le reste de la patte
 trou_diametre = 5.5;
+trou_depuis_bout = 5.02 + trou_diametre / 2; // bord du trou à 5,02 du bout libre ; Ø du trou de patte non mesuré
 cable_passage = 12;             // largeur du passage du câble dans le pont du plateau
-fenetre_patte = 23;             // partie épaisse de la patte (fenêtre du câble), depuis le corps
+fenetre_patte = 20.18;          // partie épaisse de la patte (fenêtre du câble), depuis le corps
 reglage_patte = 1.5;            // trou de patte oblong : ±1,5 mm selon X
 jeu_fenetre = 1.5;              // jeu entre la partie épaisse de la patte et le plot
 

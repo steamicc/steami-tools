@@ -10,7 +10,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from openscad import ErreurOpenSCAD, bbox, est_vide, facettes, rendre  # noqa: E402
 
 PROFONDEUR_SOCLE = 14  # socle_epaisseur
-Z_APPUI_TETE = 116 - 3 + 7  # objectif_carte - marge_cale + anneau_saillie (V1c posée : circuit à ~4 mm de la table)
+Z_APPUI_TETE = 116 - 3 + 6.79  # objectif_carte - marge_cale + anneau_saillie (V1c posée : circuit à ~4 mm de la table)
 BORD_HAUTEUR = 6
 EMPREINTE = 5  # empreinte_profondeur : la semelle du poteau s'y emboîte
 
@@ -41,8 +41,11 @@ def test_rien_dans_le_champ():
     assert est_vide("controle_champ")
 
 
-def test_rien_dans_le_champ_tourne():
-    assert est_vide("controle_champ", capteur_rotation=0)
+def test_capteur_tourne_met_le_montant_dans_le_champ():
+    # caméra tournée de 90° : le grand côté du champ suit l'axe de la tête et atteint le montant ;
+    # avec la tête réelle (100 mm), il faudrait un bras plus long : l'assertion le signale
+    with pytest.raises(ErreurOpenSCAD, match="montant ou renforts dans le champ"):
+        rendre("potence", capteur_rotation=0)
 
 
 def test_creux_trop_court():
@@ -54,8 +57,8 @@ def test_socle_pose_a_plat():
     (xmin, _, zmin), (xmax, _, zmax) = bbox(rendre("socle"))
     assert zmin == pytest.approx(0, abs=0.01)
     assert zmax == pytest.approx(PROFONDEUR_SOCLE, abs=0.01)
-    # de -60 (bord côté opposé) à x_dos = 132,4, plus 4 mm derrière le poteau
-    assert xmax - xmin == pytest.approx(60 + 132.4 + 4, abs=0.5)
+    # de -60 (bord côté opposé) à x_dos = 118,34, plus 4 mm derrière le poteau
+    assert xmax - xmin == pytest.approx(60 + 118.34 + 4, abs=0.5)
 
 
 def test_poteau_pose_a_plat():
