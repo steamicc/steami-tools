@@ -1,0 +1,8 @@
+# Configuration de ruff (version épinglée dans .github/workflows/ci.yml).
+#
+# Ruff 0.17 a élargi ses règles par défaut (RUF, PLW, B, UP…). Le check exigé `check`
+# s'en tient aux règles par défaut des versions précédentes : erreurs de syntaxe,
+# imports et noms inutilisés ou indéfinis (pyflakes), sans règle de style. Les
+# scripts de support-photo/essais/ sont du MicroPython : ruff les lit sans les importer.
+[lint]
+select = ["E4", "E7", "E9", "F"]
