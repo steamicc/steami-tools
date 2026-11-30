@@ -23,8 +23,17 @@ def trous_des_pions(p):
     return rond + boutonniere
 
 
+def verifier_support(p):
+    """Assertions de scad/potence_corps.scad pour le support : lève ValueError avec le même message."""
+    if p.support_epaisseur < p.z_creux + 2:
+        raise ValueError("creux sous la carte trop profond pour le support")
+    if max(c[0] for c in p.cuvette_coins) + p.jeu_carte + 2 > p.logement_x_max - p.jeu_support:
+        raise ValueError("logement trop étroit pour la cuvette de la V1c")
+
+
 def support_v1c(p):
     """Plaque du logement portant la cuvette de la carte, posée sur les pions (dessus à z = 0)."""
+    verifier_support(p)
     x0 = -p.socle_xy[0] / 2
     y0 = p.logement[0][1] + p.jeu_support
     e = p.support_epaisseur

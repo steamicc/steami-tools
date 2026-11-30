@@ -2,10 +2,11 @@
 
 from pathlib import Path
 
-import numpy as np
 import pytest
 
 pytest.importorskip("build123d")
+
+import numpy as np  # noqa: E402
 
 from cad import carte, support  # noqa: E402
 from cad.parametres import PARAMS  # noqa: E402
@@ -38,7 +39,8 @@ def verifier_equivalence(piece, stl):
     boite = piece.bounding_box()
     assert (boite.min.X, boite.min.Y, boite.min.Z) == pytest.approx(tuple(mini), abs=0.01)
     assert (boite.max.X, boite.max.Y, boite.max.Z) == pytest.approx(tuple(maxi), abs=0.01)
-    assert piece.volume == pytest.approx(volume, rel=1e-4)
+    # tolérance : les cercles d'OpenSCAD sont des polygones à 96 côtés ($fn), ceux de build123d de vrais arcs
+    assert piece.volume == pytest.approx(volume, rel=2e-4)
 
 
 @pytest.fixture(scope="module")
@@ -78,3 +80,44 @@ def test_pince_detectee_si_rainure_trop_etroite():
 
     etroit = replace(PARAMS, jeu_pince=-1)
     assert (support.support_v1c(etroit) & carte.pince_j8(etroit)).volume > 1
+
+
+def _pion(p, x, y):
+    from cad.formes import cylindre
+
+    return cylindre(x, y, -p.support_epaisseur, p.pion[0] / 2, p.pion[1])
+
+
+def test_pions_entrent_dans_leurs_trous(support_v1c):
+    # les pions Ø 4 (pion 1 : trou rond ; pion 2 : boutonnière) ne touchent pas le support
+    for x, y in PARAMS.pions:
+        assert (support_v1c & _pion(PARAMS, x, y)).volume < VIDE
+
+
+@pytest.mark.parametrize("dx, dy", [(0.15, 0), (-0.15, 0), (0, 0.15), (0, -0.15)])
+def test_trou_rond_cale_le_pion_1(support_v1c, dx, dy):
+    # jeu de 0,1 mm : décalé de 0,15 mm, le pion 1 touche son trou rond
+    x, y = PARAMS.pions[0]
+    assert (support_v1c & _pion(PARAMS, x + dx, y + dy)).volume > VIDE
+
+
+def test_boutonniere_libre_selon_x(support_v1c):
+    # le pion 2 glisse de ±2 mm selon X dans sa boutonnière, mais pas selon Y
+    x, y = PARAMS.pions[1]
+    for dx in (-1.9, 1.9):
+        assert (support_v1c & _pion(PARAMS, x + dx, y)).volume < VIDE
+    assert (support_v1c & _pion(PARAMS, x, y + 0.15)).volume > VIDE
+
+
+def test_creux_trop_profond_pour_le_support():
+    from dataclasses import replace
+
+    with pytest.raises(ValueError, match="creux sous la carte trop profond pour le support"):
+        support.support_v1c(replace(PARAMS, carte_dessous=12))
+
+
+def test_logement_trop_etroit():
+    from dataclasses import replace
+
+    with pytest.raises(ValueError, match="logement trop étroit pour la cuvette de la V1c"):
+        support.support_v1c(replace(PARAMS, logement_x_max=30))

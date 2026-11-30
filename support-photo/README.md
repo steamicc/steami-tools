@@ -197,6 +197,22 @@ python3 outils/plans.py
 
 ## Modifier le modèle
 
+### Modèle build123d (migration en cours)
+
+Le modèle passe d'OpenSCAD à [build123d](https://build123d.readthedocs.io) (Python), pièce par pièce,
+sans changer de forme : voir
+[`docs/superpowers/specs/2026-11-30-potence-build123d-design.md`](../docs/superpowers/specs/2026-11-30-potence-build123d-design.md).
+Le code est dans `cad/`, ses tests dans `tests/modele/`. Il demande Python 3.12 :
+
+```bash
+uv venv --python 3.12 ~/venvs/build123d
+VIRTUAL_ENV=~/venvs/build123d uv pip install -r requirements.txt
+~/venvs/build123d/bin/python -m pytest -q tests/modele
+```
+
+Pendant la migration, les pièces OpenSCAD restent la référence : chaque pièce build123d est
+comparée à son STL versionné. La CI de steami-tools lance `tests/modele` (job `modele`).
+
 Le modèle est en OpenSCAD (version 2021.01). L'outil de contour et les tests
 sont en Python 3 et demandent numpy, Pillow et pytest.
 
