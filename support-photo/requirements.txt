@@ -1,4 +1,5 @@
-# Modèle build123d de la potence et ses tests, sous Python 3.12 (le noyau OCP n'existe pas encore pour 3.14).
+# Modèle build123d de la potence et ses tests, sous Python 3.13 comme la CI steamicc
+# (le noyau OCP, cadquery-ocp-novtk 8.0.1.1.0, existe de 3.11 à 3.14, pas encore en 3.15).
 # Toutes les dépendances, indirectes comprises, sont épinglées : le volume des pièces dépend
 # de la version du noyau (cadquery-ocp-novtk), et la CI garde ces paquets en cache.
 # Mise à jour : uv pip freeze dans un environnement à jour, puis relancer les tests.

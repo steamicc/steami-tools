@@ -61,18 +61,18 @@ simples à tester.
 
 ### Environnement
 
-- Python **3.12**. Le noyau OCP n'existe pas encore pour le Python 3.14 du
+- Python **3.13**, comme les autres workflows steamicc (correction du 2026-11-30 : le noyau OCP 8.0.1.1.0 existe de 3.11 à 3.14 ; pas encore en 3.15). Ancienne note, fausse : le noyau OCP n'existerait pas pour le Python 3.14 du
   poste.
 - build123d épinglé dans `support-photo/requirements.txt` (`build123d==0.13.0`
   et ses dépendances de test : pytest, numpy).
-- Le README explique l'installation avec `uv venv --python 3.12` puis
+- Le README explique l'installation avec `uv venv --python 3.13` puis
   `uv pip install -r requirements.txt`.
 - L'environnement local est `~/sandbox/venvs/build123d`, hors du dépôt.
 
 ### CI (demande de l'utilisateur, 2026-11-30)
 
 - La CI de steami-tools **lance les tests du modèle build123d** et **met les
-  dépendances en cache**. Un nouveau job installe Python 3.12 et les
+  dépendances en cache**. Un nouveau job installe Python 3.13 et les
   dépendances avec `uv`, puis lance `pytest support-photo/tests/modele`.
   - Le cache `uv` est indexé sur `support-photo/requirements.txt`, pour éviter
     de retélécharger les 900 Mo de build123d à chaque PR.
