@@ -84,10 +84,9 @@ README).
 
 ### Jacdac : ouverture à chaque ergot
 
-Une poche autour de chaque ergot, ouverte vers le haut, de la taille du
-connecteur branché avec du jeu. **Les cotes du connecteur seront mesurées par
-l'utilisateur.** Cette partie est dessinée quand elles arrivent, dans la même
-PR.
+Une rainure à chaque ergot, ouverte vers le haut, de la taille du connecteur
+avec du jeu. Connecteur Jacdac mesuré débranché : 9,53 de large, 5,03
+d'épaisseur, 14,15 de long jusqu'au départ du câble.
 
 ## Conception
 
@@ -132,11 +131,20 @@ PR.
 
 ### Ouvertures Jacdac (socle)
 
-- `jacdac_gerber = [[26.233, 0], [-26.2325, 0]]` (J6, J5).
-- Poche de la taille du connecteur branché plus le jeu, ouverte vers le haut.
-  Elle descend sous le circuit de l'épaisseur du connecteur sous la carte.
+- `jacdac_gerber = [[26.233, 0], [-26.2325, 0]]` (J6, J5). Le connecteur se
+  branche perpendiculairement au bord de la carte (±X du Gerber).
+- Rainure de largeur `jacdac_largeur + 2 × jeu_jacdac` (9,53 + 2 × 1). Elle
+  part de 6 mm à l'intérieur du bord de la carte et va jusqu'à 20 mm au-delà
+  du bord. Le câble se relève ensuite par le dessus ouvert.
+  - Elle descend sous le circuit de toute l'épaisseur du connecteur plus 1 mm
+    (`pcb_epaisseur + jacdac_epaisseur + 1`), sans supposer où se trouve la
+    fente dans le connecteur. Cela reste moins profond que le creux de 11 mm.
+  - Elle ne sort pas jusqu'au bord du socle : du côté du poteau, la semelle
+    commence à environ 64 mm de l'axe.
 - Nouveau contrôle `controle_jacdac` : le connecteur modélisé sur chaque ergot
-  ne doit pas toucher la potence.
+  ne doit pas toucher la potence. Il est modélisé comme une boîte de
+  14,15 × 9,53 × 5,03, dont 4 mm recouvrent la carte, et qui descend de
+  l'épaisseur entière du connecteur sous le circuit.
 
 ## Tests
 
