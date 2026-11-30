@@ -40,3 +40,27 @@ jobs:
 
       - name: Pages statiques (syntaxe JavaScript, fichiers référencés)
         run: python .github/scripts/verifier_pages.py
+
+  # Modèle build123d de la potence photo (support-photo/cad) : tests pytest, sans OpenSCAD.
+  # Les paquets pip (~900 Mo avec le noyau OCP) sont mis en cache, indexés sur requirements.txt.
+  modele:
+    name: modele
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12.16"
+          cache: pip
+          cache-dependency-path: support-photo/requirements.txt
+
+      - name: Installer build123d et pytest
+        run: python -m pip install -r support-photo/requirements.txt
+
+      - name: Tests du modèle build123d
+        working-directory: support-photo
+        run: python -m pytest -q tests/modele
