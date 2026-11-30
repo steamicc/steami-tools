@@ -1,13 +1,20 @@
-"""Assertions de la potence (scad/potence_corps.scad), communes à toutes les pièces."""
+"""Assertions de la potence (scad/tete.scad puis scad/potence_corps.scad), communes à toutes les pièces."""
 
 import math
 
 
 def verifier_potence(p):
-    """Assertions de scad/potence_corps.scad, dans le même ordre : lèvent ValueError avec le même message.
+    """Assertions de scad/tete.scad puis de scad/potence_corps.scad, dans le même ordre : lèvent ValueError
+    avec le même message.
 
     Comme en OpenSCAD, elles s'appliquent à toutes les pièces de la potence.
     """
+    # scad/tete.scad, inclus avant potence_corps.scad
+    if p.bord_hauteur - p.cale_epaisseur < 4:
+        raise ValueError("bord trop bas : la cale ne laisse pas 4 mm de bord autour de la tête")
+    if p.vis_longueur < p.patte_epaisseur - p.patte_lamage + p.cale_epaisseur + p.ecrou_profondeur + p.ecrou_epaisseur + 1:
+        raise ValueError("vis trop courte : elle doit dépasser de l'écrou d'au moins 1 mm")
+    # scad/potence_corps.scad
     if p.support_epaisseur < p.z_creux + 2:
         raise ValueError("creux sous la carte trop profond pour le support")
     if p.socle_epaisseur < p.support_epaisseur + p.fond_epaisseur:

@@ -143,18 +143,23 @@ def test_poteau_inchange():
         ({"batterie_position": (58, 30)}, "fil de batterie"),
         ({"support_epaisseur": 14}, "support trop épais pour le socle"),
         ({"socle_min": (140, 100)}, "le socle ne couvre pas le champ"),
-        ({"vis_longueur": 10}, "vis de jonction trop courte"),
+        ({"vis_longueur": 12}, "vis de jonction trop courte"),  # 12 : assez pour la patte (10,98), pas pour la jonction (13,6)
         ({"nervure": (40, 40, 5)}, "semelle du poteau dans le champ"),
         ({"empreinte_profondeur": 8}, "empreinte de la semelle trop profonde"),
         ({"batterie_position": (58, -20)}, "empreinte de la semelle sur la poche de batterie"),
         ({"pied_trou_profondeur": 200, "vis_pied_longueur": 120}, "vis du pied trop longue"),
         ({"capteur_rotation": 0}, "montant ou renforts dans le champ"),
+        ({"vis_longueur": 10}, "vis trop courte : elle doit dépasser"),
+        ({"bord_hauteur": 6, "cale_epaisseur": 5}, "bord trop bas"),
     ],
 )
-@pytest.mark.parametrize("piece", ["socle", "poteau", "support"])
+@pytest.mark.parametrize("piece", ["socle", "poteau", "support", "bras", "cale"])
 def test_assertions(variante, message, piece):
     # comme en OpenSCAD, toutes les assertions de la potence s'appliquent à chaque pièce, dans le même ordre
-    fabriquer = {"socle": socle.socle, "poteau": poteau.poteau, "support": support.support_v1c}[piece]
+    from cad import cale, tete
+
+    fabriquer = {"socle": socle.socle, "poteau": poteau.poteau, "support": support.support_v1c, "bras": tete.bras,
+                 "cale": lambda q: cale.cale(replace(q, cale_epaisseur=q.cale_epaisseur or 1))}[piece]
     with pytest.raises(ValueError, match=message):
         fabriquer(replace(PARAMS, **variante))
 
