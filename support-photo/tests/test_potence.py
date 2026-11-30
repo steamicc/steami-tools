@@ -147,3 +147,8 @@ def test_vis_du_pied_trop_courte():
 def test_semelle_chanfreinee():
     # le premier couche s'écrase (pied d'éléphant) : un chanfrein évite qu'il bloque la semelle dans l'empreinte
     assert est_vide("controle_chanfrein_semelle")
+
+
+def test_pince_sur_j8():
+    # pince pogo de la ST-Link fermée sur J8, carte posée : ne touche ni le socle, ni le poteau, ni le bras
+    assert est_vide("controle_pince")

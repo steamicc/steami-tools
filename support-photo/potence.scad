@@ -165,6 +165,12 @@ if (piece == "gabarit" || piece == "bras") {
         socle();
         repere_carte() rotate(usb_angle) translate([-5, usb_rayon_depart + 1, -6.5]) cube([10, 20, 6.5]);
     }
+} else if (piece == "controle_pince") {
+    // pince pogo de la ST-Link fermée sur J8, carte posée : doit être vide
+    intersection() {
+        potence();
+        repere_carte() pince_j8();
+    }
 } else {
     assert(false, str("pièce inconnue : ", piece));
 }

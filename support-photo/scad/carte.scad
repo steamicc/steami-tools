@@ -1,6 +1,8 @@
 // Placement de la carte et cuvette du socle. Nécessite parametres.scad et carte_contour.scad.
 
-carte_rotation = capteur_rotation == 90 ? 180 : 90;   // bout arrondi à l'opposé du montant ou de +Y
+// capteur_rotation = 90 : carte non tournée, J8 (SWD) du côté opposé au montant pour que la
+// pince pogo y passe ; l'image sort à l'envers et la capture la retourne (hflip,vflip).
+carte_rotation = capteur_rotation == 90 ? 0 : 90;
 carte_centre = (carte_bbox[0] + carte_bbox[1]) / 2;
 
 // Place des enfants exprimés dans le repère du Gerber.
@@ -30,5 +32,19 @@ module cuvette() {
         // passage de la fiche USB-C, jusqu'au bord du socle
         rotate(usb_angle) translate([-usb_largeur / 2, usb_rayon_depart, -usb_profondeur])
             cube([usb_largeur, 200, usb_profondeur + 1]);
+        // rainure de la pince SWD sur J8 : de sous le bord de la carte jusqu'hors du socle
+        repere_j8() translate([-pince_bout - 3, -(pince[1] / 2 + jeu_pince), -z_creux])
+            cube([200, pince[1] + 2 * jeu_pince, z_creux + 1]);
     }
+}
+
+// Repère de J8 (dans le repère du Gerber) : +X vers l'extérieur de la carte, perpendiculaire aux pastilles.
+module repere_j8() {
+    translate(j8_gerber) rotate(j8_angle + 90) children();
+}
+
+// Pince pogo fermée sur J8 (repère du Gerber) : sert au contrôle.
+module pince_j8() {
+    repere_j8() translate([-pince_bout, -pince[1] / 2, -pcb_epaisseur - pince_machoire])
+        cube([pince[0], pince[1], pince[2]]);
 }

@@ -112,11 +112,13 @@ l'exposition automatique et laisser 60 images de chauffe :
 
 ```bash
 ffmpeg -f v4l2 -input_format mjpeg -video_size 3264x2448 -i /dev/video4 \
-  -vf "select=gte(n\,60),format=yuvj420p" -frames:v 1 -y photo.jpg
+  -vf "select=gte(n\,60),hflip,vflip,format=yuvj420p" -frames:v 1 -y photo.jpg
 ```
 
 Le grand côté de l'image suit la carte. Le bout arrondi de la carte apparaît
-à droite.
+à droite. La carte est posée tournée de 180° dans le socle pour que la pince
+SWD atteigne J8 du côté opposé au poteau : `hflip,vflip` remet l'image à
+l'endroit.
 
 ## Modifier le modèle
 

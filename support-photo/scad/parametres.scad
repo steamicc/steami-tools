@@ -94,6 +94,14 @@ pied_vis_recul = [5.5, 6.5];    // rangées de vis : depuis la face avant, depui
 ecrou_pied_hauteur = 3;         // matière sous l'écrou, dans la semelle
 semelle_chanfrein = 0.5;        // chanfrein du dessous de la semelle (pied d'éléphant)
 
+// --- Pince SWD sur J8 (pied à coulisse, 2026-11-30) ----------------------
+j8_gerber = [-22.57, -34.47];   // centre de J8 (pick and place de la V1c, repère Gerber)
+j8_angle = 84;                  // rotation de J8 : la rangée de pastilles longe le bord de la carte
+pince = [60.63, 16.22, 21.19];  // pince pogo fermée : longueur, largeur, épaisseur fermée sur la carte
+pince_machoire = 5.24;          // mâchoire du bas, sous le circuit
+pince_bout = 3;                 // estimation : bout des mâchoires au-delà de J8, vers l'intérieur de la carte
+jeu_pince = 1;
+
 // --- Champ de la caméra -------------------------------------------------
 champ_ref = [140.6, 105.4];     // mesuré à champ_ref_distance de l'objectif
 champ_ref_distance = 119;
