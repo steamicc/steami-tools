@@ -72,7 +72,7 @@ Jeux dans la pile, au pas de 13 mm :
 
 | Élément du dessous | Haut | Élément du dessus | Bas | Jeu |
 |---|---|---|---|---|
-| Écran | +6 | buzzer | +8,4 | 2,4 mm |
+| Écran | +6 | connecteur de batterie | +7,67 | 1,67 mm |
 | Connecteur Jacdac (enveloppe prudente) | +5,03 | connecteur Jacdac | +6,37 | 1,34 mm |
 | Fiche USB-C (sous le circuit) | 0 | dégagement sous le plateau | +1 | 1 mm |
 
@@ -102,6 +102,12 @@ Une table percée sur une jupe, de même encombrement que le plateau de carte : 
 
 Sur le banc, la caméra voit environ 95 × 116 mm de la table. La carte STeaMi reste dans son plateau, à côté, reliée par le câble.
 
+### Hauteurs de la V1c
+
+Le STEP de la carte (`V1c-IndC/STEP` de https://github.com/steamicc/steami-reference-design) va de z = −5,33 (connecteur de batterie,
+dessous) à +5 (D-PAD, dessus). L'écran n'y figure pas : on garde les 6 mm mesurés. Aucun composant à moins de 7 mm du bord du
+connecteur micro:bit, au-dessus duquel passe le bossage du pion 1.
+
 ### Sources des cotes Jacdac
 
 - Format EC30 : trous de 3,1 mm au pas de 10 mm, contour à 2,5 mm des trous, connecteurs dépassant de 1,5 mm
@@ -121,8 +127,7 @@ l'USB-C. Certaines y sont des estimations. Le modèle prend donc des marges, et 
 | Épaisseur du câble Jacdac | non mesurée | encoches de la traverse à agrandir |
 | Fiche USB-C, 10 × 6,5 mm | volume de contrôle, non mesuré | rainure à approfondir, jusqu'à 1,5 mm de plus |
 
-**À confirmer aussi sur pièce** : les modules réels suivent le catalogue ; la hauteur des composants de la V1c près du bord de la
-carte ; les cotes du concentrateur. S'il ne tient pas dans les rangées 11 et 12, son support sera dessiné après mesure, hors de ce
+**À confirmer aussi sur pièce** : les modules réels suivent le catalogue ; les cotes du concentrateur. S'il ne tient pas dans les rangées 11 et 12, son support sera dessiné après mesure, hors de ce
 travail.
 
 ## Livrables
