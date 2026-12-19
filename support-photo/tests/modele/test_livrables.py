@@ -53,10 +53,22 @@ def cotes(releves):
         ("poteau", "semelle_epaisseur", 8),
         ("poteau", "jonction_entraxe", 30),
         ("poteau", "vis_pied_entraxe_y", 20),
+        ("plateau-carte", "plateau_epaisseur", 13),
+        ("plateau-carte", "pion_pile", 4),
+        ("plateau-carte", "traverse", 60 - (30.54 + 14.15 - 4 + 2)),
+        ("plateau-carte", "rebord_epaisseur", 2.5),
+        ("plateau-jacdac", "grille_pas", 10),
+        ("plateau-jacdac", "trou_tige", 4 + 2 * 0.05),
+        ("plateau-jacdac", "table_epaisseur", 4),
+        ("plateau-jacdac", "hauteur", 13),
     ],
 )
 def test_cotes(cotes, plan, nom, attendu):
     assert cotes[plan][nom] == pytest.approx(attendu, abs=0.01)
+
+
+def test_pieces_de_rangement_exportees():
+    assert {"plateau-carte", "plateau-jacdac", "picot", "potelet", "eprouvette-jacdac", "eprouvette-trous"} <= set(pieces())
 
 
 @pytest.mark.parametrize("plan", list(PLANS))

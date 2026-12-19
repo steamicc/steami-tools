@@ -125,6 +125,41 @@ class Params:
     jacdac_recouvrement: float = 4  # estimation : longueur du connecteur engagée sur la carte
     jeu_jacdac: float = 1
 
+    # --- Plateaux de rangement (2026-12-19) --------------------------------------------------
+    carte_dessus: float = 6  # écran (utilisateur, 2026-11-27) ; le D-PAD atteint 5 mm (STEP de la V1c)
+    carte_sous: float = 3.73  # connecteur de batterie J1, sous le circuit (STEP de la V1c)
+    j3_j4: tuple = ((22.78, -11.88), (6, 4.25), 2.96, 60)  # centre (symétrique en X), corps, hauteur, angle (STEP)
+    carte_bord_nu: float = -54  # sous ce y (Gerber), aucun composant : connecteur micro:bit (pick and place)
+    plateau_rebord_epaisseur: float = 2.5  # rebord d'appui du circuit, ouvert par le dessous
+    plateau_usb_profondeur: float = 8.5  # rainure USB-C : la fiche peut partir de z = -1,6
+    plateau_usb_degagement: float = 1  # sous le plateau, au-dessus de la fiche de la carte du dessous
+    pions_pile: tuple = ((39, 70), (-55, -33))  # dans un trou rond, puis dans une boutonnière selon X
+    boutonniere_pile: float = 1  # ±1 mm selon X ; diamètre, hauteur et jeu : ceux des pions du banc
+    jeu_traverse: float = 2  # entre le bout du connecteur J5 et la traverse : jacdac_recouvrement est une estimation
+    encoche_cable: tuple = (5, 3)  # profondeur dessus, dessous : il reste 5 mm de traverse
+    etiquette: tuple = (30, 9, 0.4)  # creux pour l'étiquette, face +Y : largeur, hauteur, profondeur
+    etiquette_x: float = 20  # centre, à l'écart de la rainure USB-C
+
+    # --- Plateau Jacdac (format EC30 : github.com/jacdac/jacdac-docs, ddk/design/ec30) -------
+    grille: tuple = (10, 12)  # trous : colonnes, rangées
+    grille_pas: float = 10  # pas des trous de fixation EC30
+    grille_origine: tuple = (-53, -39.5)  # premier trou
+    table_epaisseur: float = 4
+    jupe: float = 3  # épaisseur de la jupe
+    jupe_moins_y: float = 1.8  # côté -Y : la jupe passe à côté de la carte du dessous
+    jupe_passage: float = 6  # hauteur libre devant J5, au-dessus du circuit du dessous
+    jupe_prise: float = 30  # longueur des ouvertures pour les doigts, sous la table, côtés ±X
+    jupe_prise_y: tuple = (50, 45)  # leurs centres : côté -X, côté +X
+    bossage_rayon: float = 4.6  # autour des trous des pions, sous la table
+    bossage_retrait: float = 1  # entre le bossage du pion 1 et le circuit du dessous
+    picot_tige: tuple = (4, 3.8)  # diamètre, longueur : ne dépasse pas sous la table
+    jeu_tige: float = 0.05  # par côté ; à choisir avec l'éprouvette
+    chanfrein_tige: float = 0.4  # bout des tiges et entrée des trous : pied d'éléphant de la première couche
+    picot_collerette: tuple = (5, 6)  # diamètre, hauteur : le connecteur branché passe sous le module
+    picot_teton: tuple = (2.9, 3)  # diamètre, hauteur, pour le trou EC30 de 3,1 mm
+    potelet: tuple = (6, 25, 9)  # diamètre, hauteur, diamètre de la tête
+    module_bord: tuple = (2.5, 1.5)  # EC30 : du trou au bord, puis dépassement du connecteur
+
     # --- Champ de la caméra ----------------------------------------------------------------
     champ_ref: tuple = (140.6, 105.4)  # mesuré à champ_ref_distance de l'objectif
     champ_ref_distance: float = 119

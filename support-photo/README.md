@@ -18,6 +18,7 @@ cadrage, et la carte se change en quelques secondes.
 - [Modifier le modèle](#modifier-le-modèle)
 - [Tests](#tests)
 - [Essais des capteurs](#essais-des-capteurs)
+- [Rangement des cartes et des modules Jacdac](#rangement-des-cartes-et-des-modules-jacdac)
 
 ## Principe
 
@@ -186,7 +187,8 @@ complets.
 - [`plans/bras.svg`](plans/bras.svg) : vue de dessus et coupe en long ;
 - [`plans/socle.svg`](plans/socle.svg) : logement, pions, repères, empreinte du poteau, coupe dans l'axe optique ;
 - [`plans/support.svg`](plans/support.svg) : support V1c, avec cuvette, rainures, trou rond et boutonnière, et coupe ;
-- [`plans/poteau.svg`](plans/poteau.svg) : vue de côté, coupes du dessus et de la semelle.
+- [`plans/poteau.svg`](plans/poteau.svg) : vue de côté, coupes du dessus et de la semelle ;
+- [`plans/plateau-carte.svg`](plans/plateau-carte.svg) et [`plans/plateau-jacdac.svg`](plans/plateau-jacdac.svg) : plateaux de rangement.
 
 Chaque pièce existe aussi en **STEP** (`step/*.step`), à la géométrie exacte, pour
 l'ouvrir dans une CAO (FreeCAD, Onshape, Fusion…) ou la combiner avec un modèle de
@@ -223,6 +225,8 @@ VIRTUAL_ENV=~/venvs/build123d uv pip install -r requirements.txt
 | `cad/support.py` | support V1c et essai de la cuvette |
 | `cad/socle.py`, `cad/poteau.py` | socle commun, poteau |
 | `cad/tete.py`, `cad/cale.py` | bras (empreinte de la tête), cales |
+| `cad/plateau.py` | plateau de rangement d'une carte, pions de pile |
+| `cad/jacdac.py` | plateau Jacdac, picots, potelets, rangement du kit A |
 | `cad/potence.py` | potence assemblée, champ de la caméra |
 | `cad/plans.py`, `cad/exporter.py` | plans cotés, export des STL, STEP et plans |
 | `cad/carte_contour.json` | contour de la carte, généré |
@@ -262,7 +266,7 @@ versionnés sont à jour. La CI de steami-tools les lance à chaque PR (job `mod
 cd support-photo && ~/venvs/build123d/bin/python -m pytest -q tests
 ```
 
-Prévoir environ deux minutes.
+Prévoir environ six minutes.
 
 ## Essais des capteurs
 
@@ -272,3 +276,74 @@ lancer sous la potence afin de valider ses capteurs sur la photo :
 - [`essais/reference_ble/`](essais/reference_ble/) : compare la température
   et l'humidité de la carte à celles d'un thermo-hygromètre Xiaomi
   LYWSD03MMC (micrologiciel pvvx) reçues par BLE.
+
+## Rangement des cartes et des modules Jacdac
+
+Des plateaux au format du logement du socle rangent le matériel et vont tels
+quels sur le banc, à la place du support V1c. La conception est décrite dans
+[`docs/superpowers/specs/2026-12-19-rangement-plateaux-design.md`](../docs/superpowers/specs/2026-12-19-rangement-plateaux-design.md).
+
+**Ces pièces n'ont pas encore été essayées** : commencer par les éprouvettes,
+et ne lancer la série qu'après l'essai de deux plateaux.
+
+| Pièce | Fichier | Position | Quantité |
+|---|---|---|---|
+| Éprouvette Jacdac | `stl/eprouvette-jacdac.stl` | à plat | 1 |
+| Éprouvette des trous | `stl/eprouvette-trous.stl` | à plat, pion vers le haut | 2 |
+| Plateau de carte | `stl/plateau-carte.stl` | à plat, pions vers le haut | 1 par carte |
+| Plateau Jacdac | `stl/plateau-jacdac.stl` | table sur le plateau d'impression, jupe vers le haut | 1 par kit |
+| Picot | `stl/picot.stl` | debout, tige en bas | 2 par module |
+| Potelet | `stl/potelet.stl` | debout, tige en bas | 2 pour les câbles |
+
+Aucune pièce ne demande de supports. Les picots et les potelets ne reposent que
+sur une tige de 4 mm : les imprimer par lots, avec une bordure à ébavurer
+ensuite.
+
+### Plateau de carte
+
+La carte V1c y reste en permanence, simplement posée : porter le plateau à peu
+près à plat. Les plateaux s'empilent tous dans le même sens, au pas de 13 mm.
+Le dessous est ouvert, et les composants d'une carte se logent dans le plateau
+du dessus.
+
+- Le câble USB-C et un câble Jacdac sur J5 peuvent rester branchés dans la
+  pile. Pour en brancher un, sortir d'abord le plateau.
+- J6 et la pince SWD ne sont pas accessibles : utiliser le support V1c.
+- La batterie se range à part. Sur le banc, son fil passe toujours vers la
+  poche du socle.
+- Un creux de 30 × 9 mm, à côté de la prise USB-C, reçoit une étiquette visible
+  dans la pile.
+
+### Plateau Jacdac
+
+La table est percée tous les 10 mm, le pas des trous de fixation des modules au
+format [EC30](https://github.com/jacdac/jacdac-docs/blob/main/src/pages/ddk/design/ec30.mdx).
+Enfoncer deux picots par module, en diagonale, puis poser le module dessus.
+Laisser libres les trous dans l'axe des connecteurs.
+
+- **Ne jamais mettre de vis ni de pièce métallique dans les trous des
+  modules** : ils portent les signaux et l'alimentation du bus.
+- Dans la pile, ce plateau se place **en haut** : rien ne s'empile au-dessus.
+- Sur le banc, il remplace le plateau de carte. La carte STeaMi reste dans son
+  plateau, à côté, reliée par le câble Jacdac.
+- Un kit A de KittenBot tient sur les dix premières rangées. Les deux dernières
+  servent aux câbles, enroulés sur les potelets.
+
+### Ordre des essais
+
+1. Imprimer l'éprouvette Jacdac, deux éprouvettes des trous et quelques picots.
+   - Poser la carte sur l'éprouvette Jacdac, câble branché sur J5 : le connecteur
+     ne doit pas toucher la traverse.
+   - Enfoncer un picot dans chaque trou **par la face qui était sur le plateau
+     d'impression**, comme sur la table, imprimée à l'envers. Retenir le trou où la
+     tige tient sans forcer (1 à 5 encoches : 0 ; 0,05 ; 0,1 ; 0,15 ; 0,2 mm de jeu
+     par côté).
+   - Emboîter le pion d'une éprouvette dans le trou de l'autre : il doit entrer
+     sans forcer. Sinon, augmenter `jeu_pion`.
+   - Si le jeu retenu n'est pas 0,05 mm, le reporter dans `jeu_tige`
+     (`cad/parametres.py`), puis **régénérer les fichiers avant d'imprimer la
+     table** : `~/venvs/build123d/bin/python -m cad.exporter`.
+2. Imprimer un plateau de carte et l'essayer sur le banc.
+3. Imprimer un second plateau et essayer la pile, câbles branchés.
+4. Imprimer le plateau Jacdac.
+5. Lancer la série.

@@ -12,7 +12,7 @@ from pathlib import Path
 
 from build123d import export_step, export_stl
 
-from cad import cale, poteau, socle, support, tete
+from cad import cale, jacdac, plateau, poteau, socle, support, tete
 from cad.parametres import PARAMS
 from cad.plans import PLANS
 
@@ -27,6 +27,12 @@ def pieces(p=PARAMS):
         "support-v1c": lambda: support.support_v1c_a_plat(p),
         "poteau": lambda: poteau.poteau_a_plat(p),
         "gabarit-carte": lambda: support.gabarit_carte_a_plat(p),
+        "plateau-carte": lambda: plateau.plateau_carte_a_plat(p),
+        "plateau-jacdac": lambda: jacdac.plateau_jacdac_a_plat(p),
+        "picot": lambda: jacdac.picot_a_plat(p),
+        "potelet": lambda: jacdac.potelet_a_plat(p),
+        "eprouvette-jacdac": lambda: plateau.eprouvette_jacdac_a_plat(p),
+        "eprouvette-trous": lambda: jacdac.eprouvette_trous_a_plat(p),
     }
     for e in range(1, 6):
         liste[f"cale-{e}"] = lambda e=e: cale.cale(replace(p, cale_epaisseur=e))
