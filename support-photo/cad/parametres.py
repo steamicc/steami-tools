@@ -129,6 +129,7 @@ class Params:
     carte_dessus: float = 6  # écran (utilisateur, 2026-11-27) ; le D-PAD atteint 5 mm (STEP de la V1c)
     carte_sous: float = 3.73  # connecteur de batterie J1, sous le circuit (STEP de la V1c)
     j3_j4: tuple = ((22.78, -11.88), (6, 4.25), 2.96, 60)  # centre (symétrique en X), corps, hauteur, angle (STEP)
+    jeu_j3_j4: float = 1  # autour de J3 et J4, pris sur le rebord
     carte_bord_nu: float = -54  # sous ce y (Gerber), aucun composant : connecteur micro:bit (pick and place)
     plateau_rebord_epaisseur: float = 2.5  # rebord d'appui du circuit, ouvert par le dessous
     plateau_usb_profondeur: float = 8.5  # rainure USB-C : la fiche peut partir de z = -1,6

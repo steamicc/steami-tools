@@ -309,6 +309,8 @@ du dessus.
 - Le câble USB-C et un câble Jacdac sur J5 peuvent rester branchés dans la
   pile. Pour en brancher un, sortir d'abord le plateau.
 - J6 et la pince SWD ne sont pas accessibles : utiliser le support V1c.
+- Réservé à la V1c : le rebord ne laisse que la place de J3 et J4, pas celle des
+  connecteurs Grove de la V1b.
 - La batterie se range à part. Sur le banc, son fil passe toujours vers la
   poche du socle.
 - Un creux de 30 × 9 mm, à côté de la prise USB-C, reçoit une étiquette visible

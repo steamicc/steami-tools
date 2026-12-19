@@ -51,6 +51,8 @@ Repère de `cad/parametres.py` : z = 0 au-dessus du circuit et du socle ; +X ver
   batterie vers la poche du socle.
 - **Ouvert de part en part sous la carte.** Il ne reste que le rebord d'appui de 2,5 mm. Le dessous du rebord est dégagé pour les
   composants proches du bord de la carte du dessous.
+- **Rebord presque continu.** Il ne s'interrompt qu'à J5, à la prise USB-C et aux encoches pour les doigts. Il passe sous J6, et
+  J3 et J4 n'y prennent qu'une entaille de 1 mm (pas de poche Grove : le plateau est réservé à la V1c).
 - **Pions du banc** : trou rond et boutonnière aux positions actuelles. Le pion 1 (5 ; −45,66) est sous le bord de la carte :
   la paroi −Y, qui l'entoure, suffit à le caler. Un bossage relevé au-dessus du circuit du dessous s'imprimerait dans le vide.
 - **Pions de pile**, distincts de ceux du banc :
