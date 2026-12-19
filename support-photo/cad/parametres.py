@@ -128,6 +128,7 @@ class Params:
     # --- Plateaux de rangement (2026-12-19) --------------------------------------------------
     carte_dessus: float = 6  # écran (utilisateur, 2026-11-27) ; le D-PAD atteint 5 mm (STEP de la V1c)
     carte_sous: float = 3.73  # connecteur de batterie J1, sous le circuit (STEP de la V1c)
+    j3_j4: tuple = ((22.78, -11.88), (6, 4.25), 2.96, 60)  # centre (symétrique en X), corps, hauteur, angle (STEP)
     carte_bord_nu: float = -54  # sous ce y (Gerber), aucun composant : connecteur micro:bit (pick and place)
     plateau_rebord_epaisseur: float = 2.5  # rebord d'appui du circuit, ouvert par le dessous
     plateau_usb_profondeur: float = 8.5  # rainure USB-C : la fiche peut partir de z = -1,6
@@ -153,6 +154,7 @@ class Params:
     bossage_retrait: float = 1  # entre le bossage du pion 1 et le circuit du dessous
     picot_tige: tuple = (4, 3.8)  # diamètre, longueur : ne dépasse pas sous la table
     jeu_tige: float = 0.05  # par côté ; à choisir avec l'éprouvette
+    chanfrein_tige: float = 0.4  # bout des tiges et entrée des trous : pied d'éléphant de la première couche
     picot_collerette: tuple = (5, 6)  # diamètre, hauteur : le connecteur branché passe sous le module
     picot_teton: tuple = (2.9, 3)  # diamètre, hauteur, pour le trou EC30 de 3,1 mm
     potelet: tuple = (6, 25, 9)  # diamètre, hauteur, diamètre de la tête

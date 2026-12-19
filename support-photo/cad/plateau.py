@@ -123,7 +123,7 @@ def plateau_carte(p):
     j6 = degagement_j6(p)
     p = params_plateau(p)
     traverse, passage = passage_jacdac(p)
-    piece = bloc(p) - cuvette(p, pince=False) - ouverture(p) - batterie_tunnel(p)
+    piece = bloc(p) - cuvette(p, pince=False, grove_deborde=False) - ouverture(p) - batterie_tunnel(p)
     piece = piece + traverse - passage - j6 - degagement_usb(p) - creux_etiquette(p)
     return piece - trous_des_pions(p) - trous_de_pile(p) + pions_de_pile(p)
 

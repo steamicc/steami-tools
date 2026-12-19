@@ -71,7 +71,9 @@ def plateau_jacdac(p):
     piece = bloc(p) - boite(x0 + j, y0 + p.jupe_moins_y, -e - 1, x1 - x0 - 2 * j, y1 - y0 - j - p.jupe_moins_y, e - t + 1)
     piece = piece - passages(p) + bossages(p) - trous_des_pions(p) - trous_de_pile(p)
     r = p.picot_tige[0] / 2 + p.jeu_tige
-    return piece - [cylindre(*trou(p, c, g), -t, r, t + 1) for c in range(p.grille[0]) for g in range(p.grille[1])]
+    trous = [trou(p, c, g) for c in range(p.grille[0]) for g in range(p.grille[1])]
+    k = p.chanfrein_tige
+    return piece - [cylindre(x, y, -t, r, t + 1) for x, y in trous] - [Pos(x, y, 0) * tronc(-k, r, r + k, k) for x, y in trous]
 
 
 def plateau_jacdac_a_plat(p):
@@ -79,11 +81,17 @@ def plateau_jacdac_a_plat(p):
     return Rot(180, 0, 0) * plateau_jacdac(p)
 
 
+def tige(p):
+    """Tige d'un picot ou d'un potelet, bout chanfreiné en z = 0."""
+    (d, h), k = p.picot_tige, p.chanfrein_tige
+    return tronc(0, d / 2 - k, d / 2, k) + cylindre(0, 0, k, d / 2, h - k)
+
+
 def picot_a_plat(p):
     """Picot debout, tige en bas : tige, collerette qui porte le module, téton chanfreiné."""
-    (dt, ht), (dc, hc), (dn, hn) = p.picot_tige, p.picot_collerette, p.picot_teton
+    (_, ht), (dc, hc), (dn, hn) = p.picot_tige, p.picot_collerette, p.picot_teton
     pointe = 0.5
-    return (cylindre(0, 0, 0, dt / 2, ht) + cylindre(0, 0, ht, dc / 2, hc)
+    return (tige(p) + cylindre(0, 0, ht, dc / 2, hc)
             + cylindre(0, 0, ht + hc, dn / 2, hn - pointe) + tronc(ht + hc + hn - pointe, dn / 2, dn / 2 - pointe, pointe))
 
 
@@ -94,9 +102,9 @@ def picot(p, colonne, rangee):
 
 def potelet_a_plat(p):
     """Potelet debout, tige en bas : on y enroule les câbles, que la tête retient."""
-    (dt, ht), (dc, _), (d, h, tete) = p.picot_tige, p.picot_collerette, p.potelet
+    (_, ht), (dc, _), (d, h, tete) = p.picot_tige, p.picot_collerette, p.potelet
     evase = (tete - d) / 2
-    return (cylindre(0, 0, 0, dt / 2, ht) + tronc(ht, dc / 2, d / 2, (d - dc) / 2)
+    return (tige(p) + tronc(ht, dc / 2, d / 2, (d - dc) / 2)
             + cylindre(0, 0, ht + (d - dc) / 2, d / 2, h - (d - dc) / 2 - evase - 1)
             + tronc(ht + h - evase - 1, d / 2, tete / 2, evase) + cylindre(0, 0, ht + h - 1, tete / 2, 1))
 
@@ -118,12 +126,16 @@ def module(p, entraxe, colonne, rangee, cables=False):
 
 
 def eprouvette_trous_a_plat(p):
-    """Essai des jeux : cinq trous de tige (1 à 5 encoches : 0 à 0,2 mm de jeu par côté), un pion et son trou."""
-    t = p.table_epaisseur
+    """Essai des jeux : cinq trous de tige (1 à 5 encoches : 0 à 0,2 mm de jeu par côté), un pion et son trou.
+
+    Les tiges s'essaient par la face imprimée sur le plateau (z = 0), comme sur la table.
+    """
+    t, k = p.table_epaisseur, p.chanfrein_tige
     piece = boite(0, 0, 0, 76, 24, t)
     for i in range(5):
         x = 8 + 12 * i
-        piece -= cylindre(x, 12, -1, p.picot_tige[0] / 2 + 0.05 * i, t + 2)
+        r = p.picot_tige[0] / 2 + 0.05 * i
+        piece -= [cylindre(x, 12, -1, r, t + 2), Pos(x, 12, 0) * tronc(0, r + k, r, k)]
         piece -= [boite(x - 4 + 2 * k, -1, -1, 1, 3, t + 2) for k in range(i + 1)]
     piece -= cylindre(68, 6, -1, p.pion[0] / 2 + p.jeu_pion, t + 2)
     return piece + cylindre(68, 17, t - 0.01, p.pion[0] / 2, p.pion[1] + 0.01)

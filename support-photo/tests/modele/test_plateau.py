@@ -101,11 +101,23 @@ def test_pas_de_languette_autour_de_j6(le_plateau):
     assert (le_plateau & boite(x1 - 6.5, y - 5.5, -20, 6, 11, 30)).volume < VIDE
 
 
+def test_connecteurs_j3_et_j4_libres(le_plateau):
+    # connecteurs du dessous de la V1c, à environ 2,5 mm du bord : le rebord ne doit pas les toucher
+    assert (le_plateau & carte.connecteurs_j3_j4(PARAMS)).volume < VIDE
+
+
+def test_pas_de_toit_en_porte_a_faux(le_plateau):
+    # au niveau du rebord, aucune face horizontale tournée vers le bas : elle s'imprimerait dans le vide
+    toits = [f for f in le_plateau.faces()
+             if abs(f.center().Z + PARAMS.pcb_epaisseur) < 1e-3 and f.normal_at().Z < -0.99]
+    assert sum(f.area for f in toits) < 1
+
+
 def test_bords_lateraux_pleins(le_plateau):
-    # au-dessus de Jacdac, les deux bords sont droits, sans encoche
+    # entre Jacdac et les pions de pile, les deux bords sont droits, sans encoche
     e = PARAMS.support_epaisseur
     (x0, _), (x1, _) = plateau.gabarit(PARAMS)
-    for temoin in (boite(x0, 25, -e, 5, 50, e), boite(x1 - 5, 25, -e, 2, 50, e)):
+    for temoin in (boite(x0, 25, -e, 5, 40, e), boite(x1 - 5, 25, -e, 5, 40, e)):
         assert (le_plateau & temoin).volume == pytest.approx(temoin.volume, abs=0.01)
 
 

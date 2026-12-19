@@ -73,6 +73,21 @@ def test_les_120_trous_sont_libres(table):
     assert sum((table & t).volume for t in tiges) < VIDE
 
 
+def _cone(p, x, y, z):
+    """Témoin de 0,3 mm autour d'un trou de tige, à son entrée."""
+    return cylindre(x, y, z, p.picot_tige[0] / 2 + p.jeu_tige + 0.3, 0.05)
+
+
+def test_entrees_des_tiges_chanfreinees(table):
+    # la table et l'éprouvette s'impriment entrée des tiges sur le plateau : le chanfrein absorbe le pied d'éléphant
+    p = PARAMS
+    assert (table & _cone(p, *jacdac.trou(p, 4, 5), -0.05)).volume < VIDE
+    assert (jacdac.eprouvette_trous_a_plat(p) & _cone(p, 20, 12, 0)).volume < VIDE
+    for piece in (jacdac.picot_a_plat(p), jacdac.potelet_a_plat(p)):
+        couronne = cylindre(0, 0, 0, 3, 0.05) - cylindre(0, 0, 0, p.picot_tige[0] / 2 - 0.3, 0.05)
+        assert (piece & couronne).volume < VIDE
+
+
 def test_picot_dans_l_ec30():
     p = PARAMS
     assert p.grille_pas == 10

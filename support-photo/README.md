@@ -289,13 +289,15 @@ et ne lancer la série qu'après l'essai de deux plateaux.
 | Pièce | Fichier | Position | Quantité |
 |---|---|---|---|
 | Éprouvette Jacdac | `stl/eprouvette-jacdac.stl` | à plat | 1 |
-| Éprouvette des trous | `stl/eprouvette-trous.stl` | à plat, pion vers le haut | 1 |
+| Éprouvette des trous | `stl/eprouvette-trous.stl` | à plat, pion vers le haut | 2 |
 | Plateau de carte | `stl/plateau-carte.stl` | à plat, pions vers le haut | 1 par carte |
 | Plateau Jacdac | `stl/plateau-jacdac.stl` | table sur le plateau d'impression, jupe vers le haut | 1 par kit |
 | Picot | `stl/picot.stl` | debout, tige en bas | 2 par module |
 | Potelet | `stl/potelet.stl` | debout, tige en bas | 2 pour les câbles |
 
-Aucune pièce ne demande de supports.
+Aucune pièce ne demande de supports. Les picots et les potelets ne reposent que
+sur une tige de 4 mm : les imprimer par lots, avec une bordure à ébavurer
+ensuite.
 
 ### Plateau de carte
 
@@ -329,10 +331,18 @@ Laisser libres les trous dans l'axe des connecteurs.
 
 ### Ordre des essais
 
-1. Imprimer les deux éprouvettes et quelques picots. Avec la carte et un câble
-   Jacdac sur J5, vérifier que le connecteur ne touche pas la traverse. Choisir
-   le trou où la tige tient sans forcer (1 à 5 encoches : 0 ; 0,05 ; 0,1 ; 0,15 ;
-   0,2 mm de jeu par côté), et reporter ce jeu dans `jeu_tige`.
+1. Imprimer l'éprouvette Jacdac, deux éprouvettes des trous et quelques picots.
+   - Poser la carte sur l'éprouvette Jacdac, câble branché sur J5 : le connecteur
+     ne doit pas toucher la traverse.
+   - Enfoncer un picot dans chaque trou **par la face qui était sur le plateau
+     d'impression**, comme sur la table, imprimée à l'envers. Retenir le trou où la
+     tige tient sans forcer (1 à 5 encoches : 0 ; 0,05 ; 0,1 ; 0,15 ; 0,2 mm de jeu
+     par côté).
+   - Emboîter le pion d'une éprouvette dans le trou de l'autre : il doit entrer
+     sans forcer. Sinon, augmenter `jeu_pion`.
+   - Si le jeu retenu n'est pas 0,05 mm, le reporter dans `jeu_tige`
+     (`cad/parametres.py`), puis **régénérer les fichiers avant d'imprimer la
+     table** : `~/venvs/build123d/bin/python -m cad.exporter`.
 2. Imprimer un plateau de carte et l'essayer sur le banc.
 3. Imprimer un second plateau et essayer la pile, câbles branchés.
 4. Imprimer le plateau Jacdac.
