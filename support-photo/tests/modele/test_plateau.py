@@ -50,14 +50,13 @@ def test_cale_sur_le_socle(le_plateau, le_socle, dx, dy):
 @pytest.mark.parametrize(
     "volume",
     [
-        carte.pince_j8,
-        carte.jacdac_connecteurs,
+        lambda p: carte.jacdac_connecteurs(plateau.params_plateau(p)),  # J6 seulement
         carte.fiche_usb,
         lambda p: Pos(0, 0, -1.6) * carte.fiche_usb(p),  # fiche partant du dessous du circuit
         support.batterie_tunnel,
         lambda p: carte.carte_enveloppe(p),
     ],
-    ids=["pince", "jacdac", "usb", "usb basse", "fil de batterie", "carte"],
+    ids=["jacdac", "usb", "usb basse", "fil de batterie", "carte"],
 )
 def test_carte_et_cables_libres(le_plateau, volume):
     assert (le_plateau & volume(PARAMS)).volume < VIDE
@@ -77,12 +76,29 @@ def test_ouvert_sous_la_carte(le_plateau):
 
 
 def test_connecteur_moins_enfonce(le_plateau):
-    # 4 mm de recouvrement est une estimation : avec 3 mm, J5 passe encore, et un plateau redessiné reste entier
+    # 4 mm de recouvrement est une estimation : avec 3 mm, un connecteur centré sur le circuit passe au-dessus de
+    # la traverse, et un plateau redessiné reste entier
     p = replace(PARAMS, jacdac_recouvrement=3)
-    j5 = carte.jacdac_connecteurs(p) & boite(-100, -100, -50, 100, 200, 100)
-    assert j5.volume > 1
-    assert (le_plateau & j5).volume < VIDE
+    demi = (p.jacdac[2] - p.pcb_epaisseur) / 2
+    centre = carte.jacdac_connecteurs(plateau.params_plateau(p))
+    centre &= boite(-100, -100, -p.pcb_epaisseur - demi, 200, 200, p.jacdac[2])
+    assert centre.volume > 1
+    assert (le_plateau & centre).volume < VIDE
     assert len(plateau.plateau_carte(p).solids()) == 1
+
+
+def test_plein_du_cote_de_j5_et_de_j8(le_plateau):
+    # ni rainure pour la pince SWD, ni logement pour le connecteur de J5 (demande de l'utilisateur)
+    for y in (PARAMS.carte_point(PARAMS.jacdac_gerber[1])[1], PARAMS.carte_point(PARAMS.j8_gerber)[1]):
+        temoin = boite(-48, y - 3, -PARAMS.support_epaisseur, 10, 6, PARAMS.support_epaisseur)
+        assert (le_plateau & temoin).volume == pytest.approx(temoin.volume, abs=0.01)
+
+
+def test_pas_de_languette_autour_de_j5(le_plateau):
+    # les fentes du circuit, de part et d'autre de l'ergot, n'ont que 1,7 mm : rien ne doit y entrer
+    x0 = PARAMS.carte_bbox[0][0]
+    y = PARAMS.carte_point(PARAMS.jacdac_gerber[1])[1]
+    assert (le_plateau & boite(x0 + 0.5, y - 5.5, -20, 6, 11, 30)).volume < VIDE
 
 
 # --- Pile ----------------------------------------------------------------------------------
@@ -92,7 +108,7 @@ PAS = Pos(0, 0, PARAMS.support_epaisseur)
 @pytest.fixture(scope="module")
 def charge():
     """Carte posée dans son plateau, câbles USB-C et Jacdac branchés."""
-    return [f(PARAMS) for f in (carte.carte_enveloppe, carte.jacdac_connecteurs, carte.fiche_usb)]
+    return [f(plateau.params_plateau(PARAMS)) for f in (carte.carte_enveloppe, carte.jacdac_connecteurs, carte.fiche_usb)]
 
 
 def test_pile_sans_collision(le_plateau, charge):
@@ -115,7 +131,7 @@ def test_pile_a_l_envers_impossible(le_plateau):
 
 
 def test_pions_de_pile_hors_de_la_carte(charge):
-    for volume in [*charge, carte.pince_j8(PARAMS)]:
+    for volume in charge:
         assert (plateau.pions_de_pile(PARAMS) & volume).volume < VIDE
 
 
@@ -123,7 +139,7 @@ def test_eprouvette_jacdac(le_plateau):
     eprouvette = Pos(0, 0, -PARAMS.support_epaisseur) * plateau.eprouvette_jacdac_a_plat(PARAMS)
     assert len(eprouvette.solids()) == 1
     assert (eprouvette - le_plateau).volume < VIDE
-    assert (eprouvette & carte.jacdac_connecteurs(PARAMS)).volume < VIDE
+    assert (eprouvette & carte.jacdac_connecteurs(plateau.params_plateau(PARAMS))).volume < VIDE
     assert eprouvette.bounding_box().max.X == pytest.approx(le_plateau.bounding_box().max.X, abs=1e-3)
 
 

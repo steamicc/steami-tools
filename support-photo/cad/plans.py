@@ -20,7 +20,7 @@ from build123d import (
     section,
 )
 
-from cad import poteau, socle, support, tete
+from cad import jacdac, plateau, poteau, socle, support, tete
 
 POLICE = "Liberation Sans"
 STYLE = Draft(font_size=3.0, font=POLICE, decimal_precision=2, display_units=False, unit=Unit.MM,
@@ -290,4 +290,80 @@ def plan_poteau(p):
     return plan
 
 
-PLANS = {"bras": plan_bras, "socle": plan_socle, "support": plan_support, "poteau": plan_poteau}
+# --- Plateaux de rangement ------------------------------------------------------------------
+def demi_largeur_carte(p, y):
+    """Abscisse du bord +X de la carte à l'ordonnée y (repère de la potence)."""
+    points = [p.carte_point(q) for q in p.carte_contour]
+    xs = [a[0] + (y - a[1]) / (b[1] - a[1]) * (b[0] - a[0])
+          for a, b in zip(points, points[1:] + points[:1]) if (a[1] - y) * (b[1] - y) < 0]
+    return max(xs)
+
+
+def plan_plateau_carte(p):
+    plan = Plan()
+    piece = plateau.plateau_carte(p)
+    (x0, y0), (x1, y1) = plateau.gabarit(p)
+    e = p.support_epaisseur
+
+    plan.contour(coupe_xy(piece, -0.8))
+    # trous des pions, borgnes par le dessous : coupe à 1 mm du dessous ; pions de pile sur le dessus
+    plan.contour(coupe_xy(piece, -e + 1))
+    plan.titre(x0, y1 + 30, "Plateau de carte V1c : vue de dessus (cotes en mm)")
+    plan.axe_optique()
+    plan.cote((x0, y0), (x1, y0), -10, "plateau_largeur")
+    plan.cote((x1, y0), (x1, y1), -18, "plateau_longueur")
+    (a, b) = p.pions_pile
+    plan.cote((a[0] - p.pion[0] / 2, a[1]), (a[0] + p.pion[0] / 2, a[1]), -4, "pion_pile")
+    plan.cote((b[0], a[1]), a, y1 - a[1] + 8, "pions_pile_x")
+    plan.cote((x0, b[1]), (x0, a[1]), 8, "pions_pile_y")
+    bord = p.carte_bbox[1][0] + p.jacdac[0] - p.jacdac_recouvrement + p.jeu_traverse
+    yj = p.carte_point(p.jacdac_gerber[0])[1]
+    wj = p.jacdac[1] / 2 + p.jeu_jacdac
+    plan.cote((bord, yj - wj), (x1, yj - wj), -6, "traverse")
+    plan.cote((bord - 4, yj - wj), (bord - 4, yj + wj), 6, "logement_jacdac")
+
+    # coupe dans le bout arrondi, à l'écart de Jacdac : rebord et paliers
+    y, dy = 28, -115
+    plan.contour(coupe_xz(piece, y), 0, dy)
+    plan.titre(x0, dy + 14, f"Plateau de carte V1c : coupe en y = {y}")
+    plan.cote((x0, -e), (x0, 0), 8, "plateau_epaisseur", 0, dy)
+    xb = demi_largeur_carte(p, y) - 1
+    plan.cote((xb, -p.pcb_epaisseur - p.plateau_rebord_epaisseur), (xb, -p.pcb_epaisseur), 8, "rebord_epaisseur", 0, dy)
+    return plan
+
+
+def plan_plateau_jacdac(p):
+    plan = Plan()
+    piece = jacdac.plateau_jacdac(p)
+    (x0, y0), (x1, y1) = plateau.gabarit(p)
+    e, t = p.support_epaisseur, p.table_epaisseur
+
+    plan.contour(coupe_xy(piece, -t / 2))
+    plan.titre(x0, y1 + 30, "Plateau Jacdac : table, vue de dessus (cotes en mm)")
+    plan.cote((x0, y0), (x1, y0), -10, "plateau_largeur")
+    plan.cote((x1, y0), (x1, y1), -10, "plateau_longueur")
+    (c, r) = p.grille
+    coin, haut = jacdac.trou(p, 0, 0), jacdac.trou(p, c - 1, r - 1)
+    plan.cote((coin[0], haut[1]), haut, y1 - haut[1] + 8, "grille_largeur")
+    plan.cote(coin, (coin[0], haut[1]), coin[0] - x0 + 8, "grille_longueur")
+    plan.cote(jacdac.trou(p, 4, 5), jacdac.trou(p, 5, 5), 5, "grille_pas")
+    (x, y), d = jacdac.trou(p, 7, 7), p.picot_tige[0] + 2 * p.jeu_tige
+    plan.cote((x - d / 2, y), (x + d / 2, y), -2.5, "trou_tige")
+
+    # jupe, bossages et trous des pions : coupe à 2 mm du dessous
+    dx = x1 - x0 + 45
+    plan.contour(coupe_xy(piece, -e + 2), dx)
+    plan.titre(x0 + dx, y1 + 30, "Jupe et bossages : coupe à 2 mm du dessous")
+    plan.cote((x0, y0 + 50), (x0 + p.jupe, y0 + 50), 4, "jupe", dx)
+
+    # coupe dans une rangée de trous
+    y, dy = jacdac.trou(p, 0, 3)[1], -115
+    plan.contour(coupe_xz(piece, y), 0, dy)
+    plan.titre(x0, dy + 14, "Plateau Jacdac : coupe dans une rangée de trous")
+    plan.cote((x0, -e), (x0, 0), 8, "hauteur", 0, dy)
+    plan.cote((x1, -t), (x1, 0), -8, "table_epaisseur", 0, dy)
+    return plan
+
+
+PLANS = {"bras": plan_bras, "socle": plan_socle, "support": plan_support, "poteau": plan_poteau,
+         "plateau-carte": plan_plateau_carte, "plateau-jacdac": plan_plateau_jacdac}

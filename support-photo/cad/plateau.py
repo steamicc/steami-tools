@@ -2,6 +2,7 @@
 
 import math
 from dataclasses import replace
+from functools import lru_cache
 
 from build123d import Kind, Polygon, Pos, Rot, offset
 
@@ -11,6 +12,11 @@ from cad.support import batterie_tunnel, trous_des_pions
 from cad.verifications import verifier_potence
 
 RECUL_JACDAC = 9  # la cuvette entaille le rebord sur 6 mm, il en fait 2,5
+
+
+def params_plateau(p):
+    """Variante pour les plateaux : J6 seul, près du bord (J5 et la pince SWD restent au support du banc)."""
+    return replace(p, usb_profondeur=p.plateau_usb_profondeur, jacdac_gerber=p.jacdac_gerber[:1])
 
 
 def gabarit(p):
@@ -72,28 +78,28 @@ def trous_de_pile(p):
     return cylindre(x1, y1, z, d / 2, h) + Pos(x2, y2, z) * oblong(2 * p.boutonniere_pile, d, h)
 
 
-def logement_jacdac(p, i):
-    """Logement du connecteur de l'ergot i (0 : J6, 1 : J5) : longueur au-delà de la carte, largeur."""
-    longueur = p.jacdac[0] - p.jacdac_recouvrement + p.jeu_traverse[1 - i]
-    return longueur, p.jacdac[1] + 2 * p.jeu_jacdac
-
-
-def passages_jacdac(p):
-    """Passages des câbles Jacdac : (matière des traverses à ajouter, volume à retirer)."""
+def passage_jacdac(p):
+    """Passage du câble de J6, p venant de params_plateau : (matière de la traverse à ajouter, volume à retirer)."""
     e = p.support_epaisseur
     dessus, dessous = p.encoche_cable
-    traverses = retraits = None
-    for i, ergot in enumerate(p.jacdac_gerber):
-        longueur, largeur = logement_jacdac(p, i)
-        traverse = boite(longueur, -largeur / 2 - 1, -e, 100, largeur + 2, e - dessus)
-        # connecteur : de part en part, depuis l'intérieur du rebord (sinon il en reste des éclats détachés)
-        retrait = boite(-RECUL_JACDAC, -largeur / 2, -e - 1, longueur + RECUL_JACDAC, largeur, e + 2)
-        retrait += boite(longueur - 1, -largeur / 2, -dessus, 101, largeur, dessus + 1)  # câble de cette carte
-        retrait += boite(longueur - 1, -largeur / 2, -e - 1, 101, largeur, dessous + 1)  # câble de celle du dessous
-        traverse, retrait = (repere_carte(p, repere_jacdac(p, ergot, v)) for v in (traverse, retrait))
-        traverses = traverse if traverses is None else traverses + traverse
-        retraits = retrait if retraits is None else retraits + retrait
-    return traverses & bloc(p), retraits
+    ergot, = p.jacdac_gerber
+    longueur = p.jacdac[0] - p.jacdac_recouvrement + p.jeu_traverse  # au-delà du bord de la carte
+    largeur = p.jacdac[1] + 2 * p.jeu_jacdac
+    traverse = boite(longueur, -largeur / 2 - 1, -e, 100, largeur + 2, e - dessus)
+    # connecteur : de part en part, depuis l'intérieur du rebord (sinon il en reste des éclats détachés)
+    retrait = boite(-RECUL_JACDAC, -largeur / 2, -e - 1, longueur + RECUL_JACDAC, largeur, e + 2)
+    retrait += boite(longueur - 1, -largeur / 2, -dessus, 101, largeur, dessus + 1)  # câble de cette carte
+    retrait += boite(longueur - 1, -largeur / 2, -e - 1, 101, largeur, dessous + 1)  # câble de celle du dessous
+    traverse, retrait = (repere_carte(p, repere_jacdac(p, ergot, v)) for v in (traverse, retrait))
+    return traverse & bloc(p), retrait
+
+
+def degagement_j5(p):
+    """Dégagement de l'ergot J5, jusqu'au bord de la carte : sans lui, des languettes entreraient dans ses fentes."""
+    largeur = p.jacdac[1] + 2 * p.jeu_jacdac
+    e = p.support_epaisseur
+    return repere_carte(p, repere_jacdac(p, p.jacdac_gerber[1], boite(
+        -RECUL_JACDAC, -largeur / 2, -e - 1, RECUL_JACDAC + p.jeu_carte, largeur, e + 2)))
 
 
 def degagement_usb(p):
@@ -119,12 +125,15 @@ def creux_etiquette(p):
                  largeur, profondeur + 1, hauteur)
 
 
+@lru_cache(maxsize=4)  # environ 30 s de calcul
 def plateau_carte(p):
     """Plateau d'une carte V1c, en place dans le logement du socle (dessus à z = 0)."""
     verifier_potence(p)
-    traverses, passages = passages_jacdac(p)
-    piece = bloc(p) - cuvette(replace(p, usb_profondeur=p.plateau_usb_profondeur)) - ouverture(p) - batterie_tunnel(p)
-    piece = piece + traverses - passages - degagement_usb(p) - prises(p) - creux_etiquette(p)
+    j5 = degagement_j5(p)
+    p = params_plateau(p)
+    traverse, passage = passage_jacdac(p)
+    piece = bloc(p) - cuvette(p, pince=False) - ouverture(p) - batterie_tunnel(p)
+    piece = piece + traverse - passage - j5 - degagement_usb(p) - prises(p) - creux_etiquette(p)
     return piece - trous_des_pions(p) - trous_de_pile(p) + pions_de_pile(p)
 
 

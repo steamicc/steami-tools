@@ -25,3 +25,6 @@ bout arrondi, vu de dessus.
 | Épaisseur de la carte (V1c) | 10 mm au total : support d'écran 6 mm dessus, circuit 1,6 mm, buzzer 3 mm dessous (composant le plus épais) | utilisateur | 2026-11-27 |
 | Dessous de la V1b | deux connecteurs Grove au bord, de part et d'autre de la partie ronde (Gerber : 14 < \|x\| < 34, −21 < y < −3) ; prise USB-C sous le circuit | photo du dessous | 2026-11-27 |
 | Hauteur objectif → carte | 116 mm jusqu'au dessus du circuit (objectif à 120 mm de la table, circuit de la V1c posée à 10 − 6 = 4 mm) | utilisateur + calcul | 2026-11-27 |
+| Hauteurs de la V1c | de −5,33 mm (connecteur de batterie J1, dessous) à +5 mm (D-PAD, dessus), depuis le dessus du circuit ; l'écran, absent du modèle, reste à 6 mm | `V1c-IndC/STEP` de steami-reference-design | 2026-12-19 |
+| Bout micro:bit de la V1c | aucun composant à moins de 7 mm du bord | `V1c-IndC/Pick and Place` de steami-reference-design | 2026-12-19 |
+| Modules Jacdac (EC30) | trous de 3,1 mm au pas de 10 mm, bord à 2,5 mm des trous, connecteurs dépassant de 1,5 mm ; non vérifié sur les modules | github.com/jacdac/jacdac-docs, `ddk/design/ec30.mdx` ; formats : github.com/jacdac/jacdac, `devices/kittenbot` | 2026-12-19 |

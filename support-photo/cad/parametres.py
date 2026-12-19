@@ -134,7 +134,7 @@ class Params:
     plateau_usb_degagement: float = 1  # sous le plateau, au-dessus de la fiche de la carte du dessous
     pions_pile: tuple = ((39, 70), (-55, -33))  # dans un trou rond, puis dans une boutonnière selon X
     boutonniere_pile: float = 1  # ±1 mm selon X ; diamètre, hauteur et jeu : ceux des pions du banc
-    jeu_traverse: tuple = (2, 0.5)  # entre le bout du connecteur Jacdac et la traverse : J5, J6 (peu de place)
+    jeu_traverse: float = 0.5  # entre le bout du connecteur J6 et la traverse
     encoche_cable: tuple = (5, 3)  # profondeur dessus, dessous : il reste 5 mm de traverse
     prise: tuple = (30, 10)  # encoches pour les doigts sur les côtés ±X : longueur, profondeur
     prise_y: tuple = (50, 45)  # centres des encoches : côté -X, côté +X
@@ -148,7 +148,7 @@ class Params:
     table_epaisseur: float = 4
     jupe: float = 3  # épaisseur de la jupe
     jupe_moins_y: float = 1.8  # côté -Y : la jupe passe à côté de la carte du dessous
-    jupe_passage: float = 6  # hauteur libre devant J5 et J6, au-dessus du circuit du dessous
+    jupe_passage: float = 6  # hauteur libre devant J6, au-dessus du circuit du dessous
     bossage_rayon: float = 4.6  # autour des trous des pions, sous la table
     bossage_retrait: float = 1  # entre le bossage du pion 1 et le circuit du dessous
     picot_tige: tuple = (4, 3.8)  # diamètre, longueur : ne dépasse pas sous la table

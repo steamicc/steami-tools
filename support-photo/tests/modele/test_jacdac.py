@@ -56,7 +56,8 @@ def test_cale_sur_le_socle(table, le_socle, dx, dy):
     ids=["plateau", "carte", "jacdac", "usb"],
 )
 def test_au_dessus_d_une_carte_cablee(table, dessous):
-    assert (dessous(PARAMS) & (PAS * table)).volume < VIDE
+    p = PARAMS if dessous is plateau.plateau_carte else plateau.params_plateau(PARAMS)
+    assert (dessous(p) & (PAS * table)).volume < VIDE
 
 
 @pytest.mark.parametrize("dx, dy", DECALAGES)

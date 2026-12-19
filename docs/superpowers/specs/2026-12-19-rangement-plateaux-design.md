@@ -23,7 +23,7 @@ manipuler le circuit. On veut aussi ranger les modules Jacdac après usage, et p
 - Les batteries : elles se rangent à part (décision de l'utilisateur).
 - Les plateaux V1a, V1b et micro:bit.
 - Montrer la carte et les modules sur la même image.
-- Brancher la pince SWD dans la pile : elle sert seulement sur le banc.
+- La pince SWD et l'ergot J5 : ils restent au support V1c (demande de l'utilisateur, 2026-12-19, pendant la réalisation).
 - Empiler quoi que ce soit au-dessus du plateau Jacdac.
 
 ## Anti-objectifs
@@ -47,18 +47,18 @@ Repère de `cad/parametres.py` : z = 0 au-dessus du circuit et du socle ; +X ver
 ### Plateau de carte V1c
 
 - Même encombrement et même épaisseur (13 mm) que `support_v1c`, donc même position de la carte sous la caméra.
-- Reprend la cuvette : appui du circuit, jeu, encoches pour les doigts, rainures USB-C, SWD et Jacdac, et le passage du fil de
+- Reprend la cuvette : appui du circuit, jeu, encoches pour les doigts, rainures USB-C et Jacdac (J6 seul, près du bord), et le passage du fil de
   batterie vers la poche du socle.
 - **Ouvert de part en part sous la carte.** Il ne reste que le rebord d'appui de 2,5 mm. Le dessous du rebord est dégagé pour les
   composants proches du bord de la carte du dessous.
-- **Pions du banc** : trou rond et boutonnière aux positions actuelles. Le pion 1 (5 ; −45,66) est sous le bord de la carte : il
-  demande un bossage local, dont le dessous est relevé de 1 mm pour ne pas toucher le circuit du dessous dans la pile.
+- **Pions du banc** : trou rond et boutonnière aux positions actuelles. Le pion 1 (5 ; −45,66) est sous le bord de la carte :
+  la paroi −Y, qui l'entoure, suffit à le caler. Un bossage relevé au-dessus du circuit du dessous s'imprimerait dans le vide.
 - **Pions de pile**, distincts de ceux du banc :
   - deux pions (Ø 4, hauteur 3) sur le dessus, dans deux coins libres opposés, avec un trou rond et une boutonnière en dessous ;
   - hors de la carte, des rainures, du tunnel de batterie et des trous du banc ;
   - disposition asymétrique, pour interdire un plateau posé à l'envers.
 - **Jacdac branché dans la pile** : le logement du connecteur est ouvert de part en part sur la longueur du connecteur. Au-delà, une
-  traverse d'au moins 5 mm de haut referme le cadre, avec une encoche dessus et dessous pour le câble. Côté +X, il ne reste que
+  traverse d'au moins 5 mm de haut referme le cadre, avec une encoche dessus et dessous pour le câble. Il ne reste que
   3,1 mm entre le bout du connecteur (x = 40,7) et le bord du plateau (43,8) : garder 0,5 mm de jeu et une traverse de 2,6 mm.
 - **USB-C dans la pile** : rainure de 8,5 mm de profondeur au lieu de 7,5, et dégagement de 1 mm sous le plateau, au-dessus de la
   fiche du dessous. Il reste 3,5 mm de matière.
@@ -81,7 +81,8 @@ Jeux dans la pile, au pas de 13 mm :
 Une table percée sur une jupe, de même encombrement que le plateau de carte : dessus à z = 0, table de 4 mm, hauteur totale de
 13 mm. Il va **en haut de la pile** : les boutons peuvent ainsi dépasser librement, quelle que soit leur hauteur.
 
-- Les 9 mm libres sous la table logent l'écran (6 mm) et les connecteurs de la carte du dessous. La jupe laisse passer leurs câbles.
+- Les 9 mm libres sous la table logent l'écran (6 mm) et les connecteurs de la carte du dessous. La jupe laisse passer leurs câbles, et s'ouvre sur les
+  côtés ±X pour soulever la table du bout des doigts.
 - Mêmes trous que le plateau de carte, pour le banc et pour la pile. Aucun pion de pile sur le dessus.
 - **Grille de trous au pas de 10 mm**, 10 colonnes × 12 rangées. C'est le pas des trous de fixation du format EC30.
 - **Picots amovibles en plastique**, enfoncés seulement où il en faut. Des picots fixes sur toute la grille bloqueraient les
@@ -106,7 +107,7 @@ Sur le banc, la caméra voit environ 95 × 116 mm de la table. La carte STeaMi r
 
 Le STEP de la carte (`V1c-IndC/STEP` de https://github.com/steamicc/steami-reference-design) va de z = −5,33 (connecteur de batterie,
 dessous) à +5 (D-PAD, dessus). L'écran n'y figure pas : on garde les 6 mm mesurés. Aucun composant à moins de 7 mm du bord du
-connecteur micro:bit, au-dessus duquel passe le bossage du pion 1.
+connecteur micro:bit, au-dessus duquel passe le bossage du pion 1 du plateau Jacdac.
 
 ### Sources des cotes Jacdac
 
@@ -147,7 +148,7 @@ Tests automatiques :
 - le plateau de carte et le plateau Jacdac vont dans le socle sans le toucher, et sont bien calés par ses pions ;
 - deux plateaux de carte empilés, cartes, fiches USB-C et connecteurs Jacdac en place : aucune collision ;
 - plateau Jacdac posé sur un plateau de carte équipé de la même façon : aucune collision ;
-- la carte est à la même position que dans `support_v1c`, et la pince SWD passe sur le banc ;
+- la carte est à la même position que dans `support_v1c` ;
 - chaque pièce est d'un seul tenant, et les STL, STEP et plans sont à jour ;
 - les modules du tableau ci-dessus tiennent sur la grille sans se chevaucher.
 

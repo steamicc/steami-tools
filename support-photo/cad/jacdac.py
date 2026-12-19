@@ -7,7 +7,7 @@ from build123d import Align, Cone, Pos, Rot
 
 from cad.carte import repere_carte, repere_jacdac
 from cad.formes import boite, cylindre, oblong
-from cad.plateau import bloc, gabarit, trous_de_pile
+from cad.plateau import bloc, gabarit, params_plateau, trous_de_pile
 from cad.support import trous_des_pions
 from cad.verifications import verifier_potence
 
@@ -51,13 +51,11 @@ def bossages(p):
 
 
 def passages(p):
-    """Ouvertures de la jupe : câbles Jacdac de la carte du dessous, et prises pour les doigts sous la table."""
+    """Ouvertures de la jupe : câble Jacdac de la carte du dessous, et prises pour les doigts sous la table."""
     e = p.support_epaisseur
     largeur = p.jacdac[1] + 2 * p.jeu_jacdac
-    volume = None
-    for ergot in p.jacdac_gerber:
-        v = repere_carte(p, repere_jacdac(p, ergot, boite(0, -largeur / 2, -e - 1, 100, largeur, p.jupe_passage + 1)))
-        volume = v if volume is None else volume + v
+    ergot, = params_plateau(p).jacdac_gerber
+    volume = repere_carte(p, repere_jacdac(p, ergot, boite(0, -largeur / 2, -e - 1, 100, largeur, p.jupe_passage + 1)))
     (x0, _), (x1, _) = gabarit(p)
     longueur = p.prise[0]
     for x, y in ((x0 - 1, p.prise_y[0]), (x1 - p.jupe - 1, p.prise_y[1])):

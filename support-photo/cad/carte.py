@@ -34,8 +34,8 @@ def carte_face(p):
     return Polygon(*p.carte_contour, align=None)
 
 
-def cuvette(p):
-    """Volume retiré du support (dessus du support à z = 0)."""
+def cuvette(p, pince=True):
+    """Volume retiré du support (dessus du support à z = 0), avec ou sans la rainure de la pince SWD."""
     pcb, zc = p.pcb_epaisseur, p.z_creux
     face = carte_face(p)
     # logement du circuit : il repose sur le rebord à z = -pcb_epaisseur
@@ -54,8 +54,9 @@ def cuvette(p):
         -p.usb_largeur / 2, p.usb_rayon_depart, -p.usb_profondeur, p.usb_largeur, 200, p.usb_profondeur + 1
     )
     # rainure de la pince SWD sur J8 : de sous le bord de la carte jusqu'hors du socle
-    w = p.pince[1] + 2 * p.jeu_pince
-    volume += repere_j8(p, boite(-p.pince_bout - 3, -w / 2, -zc, 200, w, zc + 1))
+    if pince:
+        w = p.pince[1] + 2 * p.jeu_pince
+        volume += repere_j8(p, boite(-p.pince_bout - 3, -w / 2, -zc, 200, w, zc + 1))
     # rainures des connecteurs Jacdac, ouvertes vers le haut : le câble se relève au-delà
     largeur = p.jacdac[1] + 2 * p.jeu_jacdac
     profondeur = p.pcb_epaisseur + p.jacdac[2] + 1
