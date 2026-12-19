@@ -6,7 +6,7 @@ import pytest
 
 pytest.importorskip("build123d")
 
-from build123d import Kind, Pos, offset  # noqa: E402
+from build123d import Kind, Pos, Rot, offset  # noqa: E402
 
 from cad import carte, plateau, socle, support  # noqa: E402
 from cad.formes import boite, plaque  # noqa: E402
@@ -34,7 +34,8 @@ def test_encombrement(le_plateau):
     b, s = le_plateau.bounding_box(), support.support_v1c(PARAMS).bounding_box()
     for axe in "XYZ":
         assert getattr(b.min, axe) == pytest.approx(getattr(s.min, axe), abs=1e-3)
-        assert getattr(b.max, axe) == pytest.approx(getattr(s.max, axe), abs=1e-3)
+    assert (b.max.X, b.max.Y) == pytest.approx((s.max.X, s.max.Y), abs=1e-3)
+    assert b.max.Z == pytest.approx(PARAMS.pion[1], abs=1e-3)  # les pions de pile dépassent du dessus
 
 
 def test_pose_sur_le_socle(le_plateau, le_socle):
@@ -71,7 +72,8 @@ def test_ouvert_sous_la_carte(le_plateau):
     p = PARAMS
     face = offset(carte.carte_face(p), -p.rebord - 0.1, kind=Kind.ARC)
     dessous = carte.repere_carte(p, plaque(face, -p.support_epaisseur, p.support_epaisseur - p.pcb_epaisseur))
-    assert (le_plateau & (dessous - plateau.bossage_pion_1(p))).volume < VIDE
+    # rien n'y dépasse : un bossage sous la carte s'imprimerait dans le vide et toucherait la carte du dessous
+    assert (le_plateau & dessous).volume < VIDE
 
 
 def test_connecteur_moins_enfonce(le_plateau):
@@ -81,6 +83,48 @@ def test_connecteur_moins_enfonce(le_plateau):
     assert j5.volume > 1
     assert (le_plateau & j5).volume < VIDE
     assert len(plateau.plateau_carte(p).solids()) == 1
+
+
+# --- Pile ----------------------------------------------------------------------------------
+PAS = Pos(0, 0, PARAMS.support_epaisseur)
+
+
+@pytest.fixture(scope="module")
+def charge():
+    """Carte posée dans son plateau, câbles USB-C et Jacdac branchés."""
+    return [f(PARAMS) for f in (carte.carte_enveloppe, carte.jacdac_connecteurs, carte.fiche_usb)]
+
+
+def test_pile_sans_collision(le_plateau, charge):
+    for a in [le_plateau, *charge]:
+        for b in [le_plateau, *charge]:
+            assert (a & (PAS * b)).volume < VIDE
+
+
+@pytest.mark.parametrize("dx, dy", [(0.15, 0), (-0.15, 0), (0, 0.15), (0, -0.15)])
+def test_pile_calee(le_plateau, dx, dy):
+    assert (plateau.pions_de_pile(PARAMS) & (Pos(dx, dy, 0) * PAS * le_plateau)).volume > VIDE
+
+
+def test_pile_a_l_envers_impossible(le_plateau):
+    # tourné d'un demi-tour sur son encombrement, le plateau du dessus porte sur les pions
+    b = le_plateau.bounding_box()
+    cx, cy = (b.min.X + b.max.X) / 2, (b.min.Y + b.max.Y) / 2
+    tourne = PAS * Pos(cx, cy, 0) * Rot(0, 0, 180) * Pos(-cx, -cy, 0) * le_plateau
+    assert (plateau.pions_de_pile(PARAMS) & tourne).volume > 1
+
+
+def test_pions_de_pile_hors_de_la_carte(charge):
+    for volume in [*charge, carte.pince_j8(PARAMS)]:
+        assert (plateau.pions_de_pile(PARAMS) & volume).volume < VIDE
+
+
+def test_eprouvette_jacdac(le_plateau):
+    eprouvette = Pos(0, 0, -PARAMS.support_epaisseur) * plateau.eprouvette_jacdac_a_plat(PARAMS)
+    assert len(eprouvette.solids()) == 1
+    assert (eprouvette - le_plateau).volume < VIDE
+    assert (eprouvette & carte.jacdac_connecteurs(PARAMS)).volume < VIDE
+    assert eprouvette.bounding_box().max.X == pytest.approx(le_plateau.bounding_box().max.X, abs=1e-3)
 
 
 def test_a_plat():

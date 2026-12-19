@@ -6,7 +6,7 @@ from dataclasses import replace
 from build123d import Kind, Polygon, Pos, Rot, offset
 
 from cad.carte import carte_face, cuvette, repere_carte, repere_jacdac
-from cad.formes import boite, cylindre, plaque
+from cad.formes import boite, cylindre, oblong, plaque
 from cad.support import batterie_tunnel, trous_des_pions
 from cad.verifications import verifier_potence
 
@@ -50,17 +50,26 @@ def ouverture(p):
     largeur = p.rebord + p.jeu_carte
     for k in range(1, math.ceil(largeur / pas) + 1):
         palier = offset(simple, min(k * pas, largeur) - p.rebord, kind=Kind.ARC)
-        haut = -p.pcb_epaisseur - p.plateau_rebord_epaisseur - k * pas
+        # au plus `rebord` : au droit du bord de la carte du dessous, il reste de la place pour ses composants
+        haut = -p.pcb_epaisseur - p.plateau_rebord_epaisseur - min(k * pas, p.rebord)
         volume += plaque(palier, -e - 1, haut + e + 1)
     return repere_carte(p, volume)
 
 
-def bossage_pion_1(p):
-    """Matière autour du trou du pion 1, qui tombe sous le bord de la carte (sans le trou)."""
-    x, y = p.pions[0]
-    bas = -p.support_epaisseur + p.bossage_retrait
-    haut = -p.pcb_epaisseur - p.plateau_rebord_epaisseur
-    return cylindre(x, y, bas, p.bossage_rayon, haut - bas) & bloc(p)
+def pions_de_pile(p):
+    """Deux pions sur le dessus, hors de la carte : ils placent le plateau du dessus et interdisent le demi-tour."""
+    d, h = p.pion
+    (x1, y1), (x2, y2) = p.pions_pile
+    return cylindre(x1, y1, 0, d / 2, h) + cylindre(x2, y2, 0, d / 2, h)
+
+
+def trous_de_pile(p):
+    """Trous des pions de pile, borgnes par le dessous : rond, puis boutonnière selon X."""
+    d = p.pion[0] + 2 * p.jeu_pion
+    h = p.pion[1] + 1.2
+    (x1, y1), (x2, y2) = p.pions_pile
+    z = -p.support_epaisseur - 1
+    return cylindre(x1, y1, z, d / 2, h) + Pos(x2, y2, z) * oblong(2 * p.boutonniere_pile, d, h)
 
 
 def logement_jacdac(p, i):
@@ -115,10 +124,16 @@ def plateau_carte(p):
     verifier_potence(p)
     traverses, passages = passages_jacdac(p)
     piece = bloc(p) - cuvette(replace(p, usb_profondeur=p.plateau_usb_profondeur)) - ouverture(p) - batterie_tunnel(p)
-    piece = piece + bossage_pion_1(p) + traverses
-    return piece - passages - trous_des_pions(p) - degagement_usb(p) - prises(p) - creux_etiquette(p)
+    piece = piece + traverses - passages - degagement_usb(p) - prises(p) - creux_etiquette(p)
+    return piece - trous_des_pions(p) - trous_de_pile(p) + pions_de_pile(p)
 
 
 def plateau_carte_a_plat(p):
     """Plateau pour l'impression, dessous à z = 0."""
     return Pos(0, 0, p.support_epaisseur) * plateau_carte(p)
+
+
+def eprouvette_jacdac_a_plat(p):
+    """Essai rapide du côté J6, le plus serré : logement du connecteur, traverse et bord de la carte."""
+    e = p.support_epaisseur
+    return Pos(0, 0, e) * (plateau_carte(p) & boite(15, 0, -e - 1, 100, 30, e + 2))

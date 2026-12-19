@@ -132,8 +132,8 @@ class Params:
     plateau_rebord_epaisseur: float = 2.5  # rebord d'appui du circuit, ouvert par le dessous
     plateau_usb_profondeur: float = 8.5  # rainure USB-C : la fiche peut partir de z = -1,6
     plateau_usb_degagement: float = 1  # sous le plateau, au-dessus de la fiche de la carte du dessous
-    bossage_rayon: float = 4.6  # autour du trou du pion 1
-    bossage_retrait: float = 1  # entre le dessous du bossage et le circuit du dessous
+    pions_pile: tuple = ((39, 70), (-55, -33))  # dans un trou rond, puis dans une boutonnière selon X
+    boutonniere_pile: float = 1  # ±1 mm selon X ; diamètre, hauteur et jeu : ceux des pions du banc
     jeu_traverse: tuple = (2, 0.5)  # entre le bout du connecteur Jacdac et la traverse : J5, J6 (peu de place)
     encoche_cable: tuple = (5, 3)  # profondeur dessus, dessous : il reste 5 mm de traverse
     prise: tuple = (30, 10)  # encoches pour les doigts sur les côtés ±X : longueur, profondeur
