@@ -94,16 +94,38 @@ def test_plein_du_cote_de_j6_et_de_j8(le_plateau):
         assert (le_plateau & temoin).volume == pytest.approx(temoin.volume, abs=0.01)
 
 
+def rebord_ideal(y0, y1):
+    """Anneau où le circuit devrait reposer, juste sous lui, entre deux ordonnées du repère Gerber."""
+    p = PARAMS
+    plein = plateau.contour_sans_fentes(p)
+    anneau = plaque(plein - offset(plein, -p.rebord, kind=Kind.ARC), -p.pcb_epaisseur - 0.3, 0.2)
+    return anneau & boite(-50, y0, -5, 100, y1 - y0, 5)
+
+
+def test_rebord_continu_sous_j6(le_plateau):
+    ideal = carte.repere_carte(PARAMS, rebord_ideal(-6, 6) & boite(0, -50, -5, 50, 100, 5))
+    assert (le_plateau & ideal).volume == pytest.approx(ideal.volume, rel=0.01)
+
+
+def test_rebord_le_long_de_j3_et_j4(le_plateau):
+    # seule la place de J3 et J4, avec leur jeu, est prise sur le rebord : pas de poche Grove, propre à la V1b
+    ideal = carte.repere_carte(PARAMS, rebord_ideal(-21, -6))
+    assert (le_plateau & ideal).volume > 0.75 * ideal.volume
+
+
 def test_pas_de_languette_autour_de_j6(le_plateau):
-    # les fentes du circuit, de part et d'autre de l'ergot, n'ont que 1,7 mm : rien ne doit y entrer
-    x1 = PARAMS.carte_bbox[1][0]
-    y = PARAMS.carte_point(PARAMS.jacdac_gerber[0])[1]
-    assert (le_plateau & boite(x1 - 6.5, y - 5.5, -20, 6, 11, 30)).volume < VIDE
+    # les fentes du circuit, de part et d'autre de l'ergot, n'ont que 2 mm : rien ne doit y entrer
+    p = PARAMS
+    x1 = p.carte_bbox[1][0]
+    y = p.carte_point(p.jacdac_gerber[0])[1]
+    assert (le_plateau & boite(x1 - 6.5, y - 5.5, -p.pcb_epaisseur, 6, 11, 30)).volume < VIDE
+    # ni sous les fentes, en deçà du rebord
+    assert (le_plateau & boite(x1 - 9, y - 5.5, -20, 9 - p.rebord - 0.8, 11, 30)).volume < VIDE
 
 
 def test_connecteurs_j3_et_j4_libres(le_plateau):
     # connecteurs du dessous de la V1c, à environ 2,5 mm du bord : le rebord ne doit pas les toucher
-    assert (le_plateau & carte.connecteurs_j3_j4(PARAMS)).volume < VIDE
+    assert (le_plateau & carte.connecteurs_j3_j4(PARAMS, jeu=PARAMS.jeu_j3_j4 - 0.05)).volume < VIDE
 
 
 def test_pas_de_toit_en_porte_a_faux(le_plateau):

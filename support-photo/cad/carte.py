@@ -34,11 +34,8 @@ def carte_face(p):
     return Polygon(*p.carte_contour, align=None)
 
 
-def cuvette(p, pince=True, grove_deborde=True):
-    """Volume retiré du support (dessus du support à z = 0), avec ou sans la rainure de la pince SWD.
-
-    grove_deborde=False arrête les poches Grove au bord de la carte : au-delà, leur plafond s'imprime dans le vide.
-    """
+def cuvette(p, pince=True, grove=True):
+    """Volume retiré du support (dessus du support à z = 0), avec ou sans la rainure de la pince SWD et les poches Grove."""
     pcb, zc = p.pcb_epaisseur, p.z_creux
     face = carte_face(p)
     # logement du circuit : il repose sur le rebord à z = -pcb_epaisseur
@@ -49,12 +46,10 @@ def cuvette(p, pince=True, grove_deborde=True):
     for sx in (-1, 1):
         volume += cylindre(sx * p.doigt_gerber[0], p.doigt_gerber[1], -zc, p.doigt_rayon, zc + 1)
     # place des connecteurs Grove (V1b) : rebord ouvert, sous le circuit seulement
-    (gx0, gy0), (gx1, gy1) = p.grove_gerber
-    for sx in (-1, 1):
-        poche = boite(gx0 if sx > 0 else -gx1, gy0, -zc, gx1 - gx0, gy1 - gy0, zc - pcb)
-        if not grove_deborde:
-            poche &= plaque(offset(face, p.jeu_carte, kind=Kind.ARC), -zc, zc)
-        volume += poche
+    if grove:
+        (gx0, gy0), (gx1, gy1) = p.grove_gerber
+        for sx in (-1, 1):
+            volume += boite(gx0 if sx > 0 else -gx1, gy0, -zc, gx1 - gx0, gy1 - gy0, zc - pcb)
     # passage de la fiche USB-C, jusqu'au bord du socle
     volume += Rot(0, 0, p.usb_angle) * boite(
         -p.usb_largeur / 2, p.usb_rayon_depart, -p.usb_profondeur, p.usb_largeur, 200, p.usb_profondeur + 1
@@ -80,9 +75,13 @@ def carte_enveloppe(p):
     return repere_carte(p, plaque(face, -p.pcb_epaisseur, p.pcb_epaisseur) + composants)
 
 
-def connecteurs_j3_j4(p):
-    """Connecteurs J3 et J4 de la V1c, sous la carte et près du bord (contrôle), dans le repère de la potence."""
+def connecteurs_j3_j4(p, jeu=0, dessous=0):
+    """Connecteurs J3 et J4 de la V1c, sous la carte et près du bord, dans le repère de la potence.
+
+    `jeu` les agrandit de chaque côté, `dessous` les prolonge vers le bas.
+    """
     (x, y), (largeur, profondeur), h, angle = p.j3_j4
+    largeur, profondeur, h = largeur + 2 * jeu, profondeur + 2 * jeu, h + dessous
     corps = boite(-largeur / 2, -profondeur / 2, -p.pcb_epaisseur - h, largeur, profondeur, h)
     return repere_carte(p, Pos(x, y, 0) * Rot(0, 0, angle) * corps + Pos(-x, y, 0) * Rot(0, 0, -angle) * corps)
 

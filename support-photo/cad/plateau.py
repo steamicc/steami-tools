@@ -6,7 +6,7 @@ from functools import lru_cache
 
 from build123d import Kind, Polygon, Pos, Rot, offset
 
-from cad.carte import carte_face, cuvette, repere_carte, repere_jacdac
+from cad.carte import connecteurs_j3_j4, cuvette, repere_carte, repere_jacdac
 from cad.formes import boite, cylindre, oblong, plaque
 from cad.support import batterie_tunnel, trous_des_pions
 from cad.verifications import verifier_potence
@@ -48,11 +48,20 @@ def simplifier(points, tolerance=0.05):
     return reduire(points[:loin + 1])[:-1] + reduire(points[loin:] + points[:1])[:-1]
 
 
+def contour_sans_fentes(p):
+    """Carte sans les fentes des ergots Jacdac (repère du Gerber) : le rebord et les paliers y passent tout droit."""
+    bord = p.carte_bbox[1][0] - 0.2
+    demi = p.jacdac[1] / 2 + p.jeu_jacdac
+    points = [(x, y) for x, y in simplifier(p.carte_contour)
+              if abs(x) > bord or all(abs(y - ergot[1]) > demi for ergot in p.jacdac_gerber)]
+    return Polygon(*points, align=None)
+
+
 def ouverture(p):
     """Ouverture sous la carte. Sous le rebord d'appui, elle s'élargit par paliers à 45° jusqu'au contour de la carte."""
-    face, e, pas = carte_face(p), p.support_epaisseur, 0.5
-    volume = plaque(offset(face, -p.rebord, kind=Kind.ARC), -e - 1, e + 1 - p.pcb_epaisseur)
-    simple = Polygon(*simplifier(p.carte_contour), align=None)
+    simple = contour_sans_fentes(p)
+    e, pas = p.support_epaisseur, 0.5
+    volume = plaque(offset(simple, -p.rebord, kind=Kind.ARC), -e - 1, e + 1 - p.pcb_epaisseur)
     largeur = p.rebord + p.jeu_carte
     for k in range(1, math.ceil(largeur / pas) + 1):
         palier = offset(simple, min(k * pas, largeur) - p.rebord, kind=Kind.ARC)
@@ -95,11 +104,15 @@ def passage_jacdac(p):
 
 
 def degagement_j6(p):
-    """Dégagement de l'ergot J6, jusqu'au bord de la carte : sans lui, des languettes entreraient dans ses fentes."""
+    """Dégagement des fentes de l'ergot J6, à hauteur du circuit : le rebord passe dessous."""
     largeur = p.jacdac[1] + 2 * p.jeu_jacdac
-    e = p.support_epaisseur
     return repere_carte(p, repere_jacdac(p, p.jacdac_gerber[0], boite(
-        -RECUL_JACDAC, -largeur / 2, -e - 1, RECUL_JACDAC + p.jeu_carte, largeur, e + 2)))
+        -RECUL_JACDAC, -largeur / 2, -p.pcb_epaisseur, RECUL_JACDAC + p.jeu_carte, largeur, p.pcb_epaisseur + 1)))
+
+
+def poches_j3_j4(p):
+    """Place de J3 et J4, ouverte jusqu'au-dessous : ni plafond ni éclat sous le rebord."""
+    return connecteurs_j3_j4(p, jeu=p.jeu_j3_j4, dessous=p.support_epaisseur)
 
 
 def degagement_usb(p):
@@ -123,7 +136,7 @@ def plateau_carte(p):
     j6 = degagement_j6(p)
     p = params_plateau(p)
     traverse, passage = passage_jacdac(p)
-    piece = bloc(p) - cuvette(p, pince=False, grove_deborde=False) - ouverture(p) - batterie_tunnel(p)
+    piece = bloc(p) - cuvette(p, pince=False, grove=False) - ouverture(p) - poches_j3_j4(p) - batterie_tunnel(p)
     piece = piece + traverse - passage - j6 - degagement_usb(p) - creux_etiquette(p)
     return piece - trous_des_pions(p) - trous_de_pile(p) + pions_de_pile(p)
 
