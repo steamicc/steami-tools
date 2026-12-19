@@ -136,8 +136,9 @@ class Params:
     plateau_usb_degagement: float = 1  # sous le plateau, au-dessus de la fiche de la carte du dessous
     pions_pile: tuple = ((39, 70), (-55, -33))  # dans un trou rond, puis dans une boutonnière selon X
     boutonniere_pile: float = 1  # ±1 mm selon X ; diamètre, hauteur et jeu : ceux des pions du banc
-    jeu_traverse: float = 2  # entre le bout du connecteur J5 et la traverse : jacdac_recouvrement est une estimation
+    jeu_traverse: float = 5  # entre le bout du connecteur J5 et la traverse : de quoi le retirer à plat (recouvrement + 1)
     encoche_cable: tuple = (5, 3)  # profondeur dessus, dessous : il reste 5 mm de traverse
+    passage_cable: float = 7  # largeur des encoches : câble Jacdac jusqu'à 6 mm (diamètre non mesuré)
     etiquette: tuple = (30, 9, 0.4)  # creux pour l'étiquette, face +Y : largeur, hauteur, profondeur
     etiquette_x: float = 20  # centre, à l'écart de la rainure USB-C
 

@@ -9,7 +9,7 @@ pytest.importorskip("build123d")
 from build123d import Kind, Pos, Rot, offset  # noqa: E402
 
 from cad import carte, plateau, socle, support  # noqa: E402
-from cad.formes import boite, plaque  # noqa: E402
+from cad.formes import boite, cylindre, plaque  # noqa: E402
 from cad.parametres import PARAMS  # noqa: E402
 from outils_stl import VIDE  # noqa: E402
 
@@ -79,6 +79,27 @@ def test_connecteur_moins_enfonce(le_plateau):
     # 4 mm de recouvrement est une estimation : avec 2,5 mm, le connecteur passe encore
     p = replace(PARAMS, jacdac_recouvrement=2.5)
     assert (le_plateau & carte.jacdac_connecteurs(plateau.params_plateau(p))).volume < VIDE
+
+
+def test_connecteur_retirable_a_plat(le_plateau):
+    # carte en place, le connecteur recule jusqu'à quitter la carte, sans basculer
+    p = plateau.params_plateau(PARAMS)
+    for recul in (2, p.jacdac_recouvrement + 0.5):
+        assert (le_plateau & (Pos(-recul, 0, 0) * carte.jacdac_connecteurs(p))).volume < VIDE
+
+
+def test_passage_jacdac_a_la_largeur_du_cable(le_plateau):
+    p = PARAMS
+    e, x0 = p.support_epaisseur, plateau.gabarit(p)[0][0]
+    y = p.carte_point(p.jacdac_gerber[1])[1]
+    # un câble de 6 mm passe, au milieu du circuit, dans ce plateau et sous celui du dessus
+    cable = Pos(x0, y, -p.pcb_epaisseur / 2) * Rot(0, 90, 0) * cylindre(0, 0, -5, 3, 25)
+    assert (le_plateau & cable).volume < VIDE
+    assert ((Pos(0, 0, e) * le_plateau) & cable).volume < VIDE
+    # de part et d'autre, la traverse est pleine sur toute la hauteur
+    for y0 in (y - 5.7, y + 3.6):
+        temoin = boite(x0, y0, -e, 14, 2.1, e)
+        assert (le_plateau & temoin).volume == pytest.approx(temoin.volume, abs=0.01)
 
 
 def test_jacdac_cote_bord_libre_du_banc():

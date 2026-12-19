@@ -322,6 +322,7 @@ def plan_plateau_carte(p):
     wj = p.jacdac[1] / 2 + p.jeu_jacdac
     plan.cote((x0, yj - wj), (bord, yj - wj), -6, "traverse")
     plan.cote((bord + 6, yj - wj), (bord + 6, yj + wj), 4, "logement_jacdac")
+    plan.cote((x0 + 6, yj - p.passage_cable / 2), (x0 + 6, yj + p.passage_cable / 2), -4, "passage_cable")
 
     # coupe dans le bout arrondi, à l'écart de Jacdac : rebord et paliers
     y, dy = 28, -115

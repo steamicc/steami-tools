@@ -60,8 +60,9 @@ Repère de `cad/parametres.py` : z = 0 au-dessus du circuit et du socle ; +X ver
   - hors de la carte, des rainures, du tunnel de batterie et des trous du banc ;
   - disposition asymétrique, pour interdire un plateau posé à l'envers.
 - **Jacdac branché dans la pile** : le logement du connecteur est ouvert de part en part sur la longueur du connecteur. Au-delà, une
-  traverse d'au moins 5 mm de haut referme le cadre, avec une encoche dessus et dessous pour le câble. Côté J5, il y a
-  19 mm entre le bout du connecteur (x = −40,7) et le bord du plateau (−60) : 2 mm de jeu et une traverse de 17,3 mm.
+  traverse d'au moins 5 mm de haut referme le cadre, avec une encoche dessus et dessous, à la largeur du câble (7 mm).
+  Côté J5, il y a 19 mm entre le bout du connecteur (x = −40,7) et le bord du plateau (−60) : 5 mm de jeu, pour retirer le
+  connecteur à plat, et une traverse de 14,3 mm.
 - **USB-C dans la pile** : rainure de 8,5 mm de profondeur au lieu de 7,5, et dégagement de 1 mm sous le plateau, au-dessus de la
   fiche du dessous. Il reste 3,5 mm de matière.
 - **Pas de clip** : la carte est posée dans sa cuvette, comme dans le support actuel. Des clips gêneraient l'empilage. Le plateau se
@@ -125,9 +126,9 @@ l'USB-C. Certaines y sont des estimations. Le modèle prend donc des marges, et 
 
 | Cote | Origine | Si elle est fausse |
 |---|---|---|
-| Recouvrement du connecteur Jacdac sur la carte, 4 mm | estimation | 2 mm de marge avant de toucher la traverse |
+| Recouvrement du connecteur Jacdac sur la carte, 4 mm | estimation | 5 mm de marge avant de toucher la traverse ; il en faut autant que de recouvrement pour débrancher à plat |
 | Hauteur du connecteur par rapport au circuit | inconnue, enveloppe de 5,03 mm des deux côtés | sans risque, c'est le pire cas |
-| Épaisseur du câble Jacdac | non mesurée | encoches de la traverse à agrandir |
+| Épaisseur du câble Jacdac | non mesurée | `passage_cable` (7 mm, câble jusqu'à 6 mm) à ajuster |
 | Fiche USB-C, 10 × 6,5 mm | volume de contrôle, non mesuré | rainure à approfondir, jusqu'à 1,5 mm de plus |
 
 **À confirmer aussi sur pièce** : les modules réels suivent le catalogue ; les cotes du concentrateur. S'il ne tient pas dans les rangées 11 et 12, son support sera dessiné après mesure, hors de ce
