@@ -92,7 +92,7 @@ def passage_jacdac(p):
     e = p.support_epaisseur
     dessus, dessous = p.encoche_cable
     ergot, = p.jacdac_gerber
-    longueur = p.jacdac[0] - p.jacdac_recouvrement + p.jeu_traverse  # au-delà du bord de la carte
+    longueur = p.jacdac_manchon + p.jeu_traverse  # au-delà du bord de la carte : le connecteur en sort à plat
     largeur, cable = p.jacdac[1] + 2 * p.jeu_jacdac, p.passage_cable
     # pleine hauteur : elle referme aussi la rainure de la cuvette, de part et d'autre du câble
     traverse = boite(longueur, -largeur / 2 - 1, -e, 100, largeur + 2, e)

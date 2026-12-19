@@ -316,7 +316,7 @@ def plan_plateau_carte(p):
     plan.cote((a[0] - p.pion[0] / 2, a[1]), (a[0] + p.pion[0] / 2, a[1]), -4, "pion_pile")
     plan.cote((b[0], a[1]), a, y1 - a[1] + 8, "pions_pile_x")
     plan.cote((x0, b[1]), (x0, a[1]), 8, "pions_pile_y")
-    longueur = p.jacdac[0] - p.jacdac_recouvrement + p.jeu_traverse
+    longueur = p.jacdac_manchon + p.jeu_traverse
     bord = p.carte_point(p.carte_bbox[0])[0] - longueur
     yj = p.carte_point(p.jacdac_gerber[1])[1]
     wj = p.jacdac[1] / 2 + p.jeu_jacdac

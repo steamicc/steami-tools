@@ -122,6 +122,8 @@ class Params:
     # --- Jacdac (pied à coulisse, 2026-11-30) ----------------------------------------------
     jacdac_gerber: tuple = ((26.233, 0), (-26.2325, 0))  # J6, J5 (pick and place de la V1c, repère Gerber)
     jacdac: tuple = (14.15, 9.53, 5.03)  # connecteur : longueur jusqu'au câble, largeur, épaisseur
+    jacdac_manchon: float = 18.5  # longueur du connecteur avec son manchon (plan jacdac-ddk, 2020-11-28)
+    jacdac_cable: tuple = (4.5, 1.5)  # câble plat : largeur, épaisseur (même plan)
     jacdac_recouvrement: float = 4  # estimation : longueur du connecteur engagée sur la carte
     jeu_jacdac: float = 1
 
@@ -136,9 +138,9 @@ class Params:
     plateau_usb_degagement: float = 1  # sous le plateau, au-dessus de la fiche de la carte du dessous
     pions_pile: tuple = ((39, 70), (-55, -33))  # dans un trou rond, puis dans une boutonnière selon X
     boutonniere_pile: float = 1  # ±1 mm selon X ; diamètre, hauteur et jeu : ceux des pions du banc
-    jeu_traverse: float = 5  # entre le bout du connecteur J5 et la traverse : de quoi le retirer à plat (recouvrement + 1)
-    encoche_cable: tuple = (5, 3)  # profondeur dessus, dessous : il reste 5 mm de traverse
-    passage_cable: float = 7  # largeur des encoches : câble Jacdac jusqu'à 6 mm (diamètre non mesuré)
+    jeu_traverse: float = 1  # entre le bout du manchon, connecteur sorti de la carte, et la traverse
+    encoche_cable: tuple = (3, 1)  # profondeur dessus, dessous : il reste 9 mm de traverse
+    passage_cable: float = 5.5  # largeur des encoches : celle du câble, et 0,5 mm de jeu par côté
     etiquette: tuple = (30, 9, 0.4)  # creux pour l'étiquette, face +Y : largeur, hauteur, profondeur
     etiquette_x: float = 20  # centre, à l'écart de la rainure USB-C
 
