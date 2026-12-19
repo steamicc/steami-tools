@@ -64,6 +64,15 @@ def cuvette(p):
     return repere_carte(p, volume)
 
 
+def carte_enveloppe(p):
+    """Carte V1c et ses composants (contrôle) : le circuit seul au bout micro:bit, sans composant."""
+    face = carte_face(p)
+    bas, haut = -p.pcb_epaisseur - p.carte_sous, p.carte_dessus
+    composants = plaque(face, 0, haut) + plaque(offset(face, -p.rebord, kind=Kind.ARC), bas, -bas)
+    composants &= boite(-100, p.carte_bord_nu, bas - 1, 200, 200, haut - bas + 2)
+    return repere_carte(p, plaque(face, -p.pcb_epaisseur, p.pcb_epaisseur) + composants)
+
+
 def pince_j8(p):
     """Pince pogo fermée sur J8 (contrôle), dans le repère de la potence."""
     longueur, largeur, epaisseur = p.pince

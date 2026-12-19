@@ -125,6 +125,22 @@ class Params:
     jacdac_recouvrement: float = 4  # estimation : longueur du connecteur engagée sur la carte
     jeu_jacdac: float = 1
 
+    # --- Plateaux de rangement (2026-12-19) --------------------------------------------------
+    carte_dessus: float = 6  # écran (utilisateur, 2026-11-27) ; le D-PAD atteint 5 mm (STEP de la V1c)
+    carte_sous: float = 3.73  # connecteur de batterie J1, sous le circuit (STEP de la V1c)
+    carte_bord_nu: float = -54  # sous ce y (Gerber), aucun composant : connecteur micro:bit (pick and place)
+    plateau_rebord_epaisseur: float = 2.5  # rebord d'appui du circuit, ouvert par le dessous
+    plateau_usb_profondeur: float = 8.5  # rainure USB-C : la fiche peut partir de z = -1,6
+    plateau_usb_degagement: float = 1  # sous le plateau, au-dessus de la fiche de la carte du dessous
+    bossage_rayon: float = 4.6  # autour du trou du pion 1
+    bossage_retrait: float = 1  # entre le dessous du bossage et le circuit du dessous
+    jeu_traverse: tuple = (2, 0.5)  # entre le bout du connecteur Jacdac et la traverse : J5, J6 (peu de place)
+    encoche_cable: tuple = (5, 3)  # profondeur dessus, dessous : il reste 5 mm de traverse
+    prise: tuple = (30, 10)  # encoches pour les doigts sur les côtés ±X : longueur, profondeur
+    prise_y: tuple = (50, 45)  # centres des encoches : côté -X, côté +X
+    etiquette: tuple = (30, 9, 0.4)  # creux pour l'étiquette, face +Y : largeur, hauteur, profondeur
+    etiquette_x: float = 20  # centre, à l'écart de la rainure USB-C
+
     # --- Champ de la caméra ----------------------------------------------------------------
     champ_ref: tuple = (140.6, 105.4)  # mesuré à champ_ref_distance de l'objectif
     champ_ref_distance: float = 119

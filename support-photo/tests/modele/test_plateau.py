@@ -1,0 +1,87 @@
+"""Plateau de rangement d'une carte : sur le banc, puis dans la pile."""
+
+from dataclasses import replace
+
+import pytest
+
+pytest.importorskip("build123d")
+
+from build123d import Kind, Pos, offset  # noqa: E402
+
+from cad import carte, plateau, socle, support  # noqa: E402
+from cad.formes import boite, plaque  # noqa: E402
+from cad.parametres import PARAMS  # noqa: E402
+from outils_stl import VIDE  # noqa: E402
+
+
+@pytest.fixture(scope="module")
+def le_plateau():
+    return plateau.plateau_carte(PARAMS)
+
+
+@pytest.fixture(scope="module")
+def le_socle():
+    return socle.socle(PARAMS)
+
+
+# --- Seul et sur le banc -------------------------------------------------------------------
+def test_un_seul_morceau(le_plateau):
+    assert len(le_plateau.solids()) == 1
+
+
+def test_encombrement(le_plateau):
+    # même gabarit que le support du banc : la carte garde sa place sous la caméra
+    b, s = le_plateau.bounding_box(), support.support_v1c(PARAMS).bounding_box()
+    for axe in "XYZ":
+        assert getattr(b.min, axe) == pytest.approx(getattr(s.min, axe), abs=1e-3)
+        assert getattr(b.max, axe) == pytest.approx(getattr(s.max, axe), abs=1e-3)
+
+
+def test_pose_sur_le_socle(le_plateau, le_socle):
+    assert (le_socle & le_plateau).volume < VIDE
+
+
+@pytest.mark.parametrize("dx, dy", [(0.15, 0), (-0.15, 0), (0, 0.15), (0, -0.15)])
+def test_cale_sur_le_socle(le_plateau, le_socle, dx, dy):
+    assert (le_socle & (Pos(dx, dy, 0) * le_plateau)).volume > VIDE
+
+
+@pytest.mark.parametrize(
+    "volume",
+    [
+        carte.pince_j8,
+        carte.jacdac_connecteurs,
+        carte.fiche_usb,
+        lambda p: Pos(0, 0, -1.6) * carte.fiche_usb(p),  # fiche partant du dessous du circuit
+        support.batterie_tunnel,
+        lambda p: carte.carte_enveloppe(p),
+    ],
+    ids=["pince", "jacdac", "usb", "usb basse", "fil de batterie", "carte"],
+)
+def test_carte_et_cables_libres(le_plateau, volume):
+    assert (le_plateau & volume(PARAMS)).volume < VIDE
+
+
+def test_carte_appuyee(le_plateau):
+    # baissée de 0,1 mm, la carte touche le rebord : c'est bien lui qui la porte
+    assert (le_plateau & (Pos(0, 0, -0.1) * carte.carte_enveloppe(PARAMS))).volume > 1
+
+
+def test_ouvert_sous_la_carte(le_plateau):
+    p = PARAMS
+    face = offset(carte.carte_face(p), -p.rebord - 0.1, kind=Kind.ARC)
+    dessous = carte.repere_carte(p, plaque(face, -p.support_epaisseur, p.support_epaisseur - p.pcb_epaisseur))
+    assert (le_plateau & (dessous - plateau.bossage_pion_1(p))).volume < VIDE
+
+
+def test_connecteur_moins_enfonce(le_plateau):
+    # 4 mm de recouvrement est une estimation : avec 3 mm, J5 passe encore, et un plateau redessiné reste entier
+    p = replace(PARAMS, jacdac_recouvrement=3)
+    j5 = carte.jacdac_connecteurs(p) & boite(-100, -100, -50, 100, 200, 100)
+    assert j5.volume > 1
+    assert (le_plateau & j5).volume < VIDE
+    assert len(plateau.plateau_carte(p).solids()) == 1
+
+
+def test_a_plat():
+    assert plateau.plateau_carte_a_plat(PARAMS).bounding_box().min.Z == pytest.approx(0, abs=1e-6)
