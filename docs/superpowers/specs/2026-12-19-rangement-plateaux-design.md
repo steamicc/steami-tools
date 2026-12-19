@@ -12,12 +12,14 @@ manipuler le circuit. On veut aussi ranger les modules Jacdac après usage, et p
 1. **Un plateau par carte.** La carte V1c y reste en permanence. Le même plateau sert au rangement et au banc.
 2. **Une pile compacte** : 13 mm par carte, soit l'épaisseur du plateau. Les composants d'une carte se logent dans l'ouverture du
    plateau du dessus.
-3. **USB-C et Jacdac dégagés**, sur le banc comme dans la pile.
+3. **USB-C et Jacdac dégagés.** Sur le banc, on branche et on débranche librement. Dans la pile, les câbles déjà branchés le restent ;
+   pour en brancher un, on sort le plateau.
 4. **Un plateau Jacdac** qui range les modules et porte les montages. Sur le banc, il prend la place d'un plateau de carte.
 5. **Le socle, le poteau et le bras déjà imprimés ne changent pas.**
 
 ## Non-objectifs
 
+- Brancher ou débrancher un câble dans la pile : il faudrait de grandes ouvertures et une pile plus haute.
 - Les batteries : elles se rangent à part (décision de l'utilisateur).
 - Les plateaux V1a, V1b et micro:bit.
 - Montrer la carte et les modules sur la même image.
@@ -56,8 +58,14 @@ Repère de `cad/parametres.py` : z = 0 au-dessus du circuit et du socle ; +X ver
   - hors de la carte, des rainures, du tunnel de batterie et des trous du banc ;
   - disposition asymétrique, pour interdire un plateau posé à l'envers.
 - **Jacdac branché dans la pile** : le logement du connecteur est ouvert de part en part sur la longueur du connecteur. Au-delà, une
-  traverse d'au moins 5 mm de haut referme le cadre, avec une encoche dessus et dessous pour le câble.
-- **Prise en main** : une encoche pour les doigts sur chaque côté ±X. Une zone plate d'au moins 30 × 8 mm sur la face +Y reçoit une
+  traverse d'au moins 5 mm de haut referme le cadre, avec une encoche dessus et dessous pour le câble. Côté +X, il ne reste que
+  3,1 mm entre le bout du connecteur (x = 40,7) et le bord du plateau (43,8) : garder 0,5 mm de jeu et une traverse de 2,6 mm.
+- **USB-C dans la pile** : rainure de 8,5 mm de profondeur au lieu de 7,5, et dégagement de 1 mm sous le plateau, au-dessus de la
+  fiche du dessous. Il reste 3,5 mm de matière.
+- **Pas de clip** : la carte est posée dans sa cuvette, comme dans le support actuel. Des clips gêneraient l'empilage. Le plateau se
+  porte à peu près à plat.
+- **Prise en main** : une encoche pour les doigts sur chaque côté ±X. Côté +X, elle est ouverte vers le haut, car la paroi du socle
+  est à 0,2 mm. Une zone plate d'au moins 30 × 8 mm sur la face +Y reçoit une
   étiquette, lisible dans la pile.
 
 Jeux dans la pile, au pas de 13 mm :
@@ -66,7 +74,7 @@ Jeux dans la pile, au pas de 13 mm :
 |---|---|---|---|---|
 | Écran | +6 | buzzer | +8,4 | 2,4 mm |
 | Connecteur Jacdac (enveloppe prudente) | +5,03 | connecteur Jacdac | +6,37 | 1,34 mm |
-| Fiche USB-C (sous le circuit) | 0 | dessous du plateau | 0 | rainure refermée par le dessus |
+| Fiche USB-C (sous le circuit) | 0 | dégagement sous le plateau | +1 | 1 mm |
 
 ### Plateau Jacdac
 
@@ -90,7 +98,7 @@ Une table percée sur une jupe, de même encombrement que le plateau de carte : 
 | 1 à 3 | curseur (6 × 3), bouton rotatif (4 × 3) | 10 |
 | 4 à 6 | bouton carré (4 × 3), lumière (3 × 3), aimant (3 × 3) | 10 |
 | 7 à 10 | anneau (4 × 4), second bouton carré (4 × 3) | 8 |
-| 11 et 12 | câbles et concentrateur | 10 |
+| 11 et 12 | câbles, et concentrateur s'il y tient | 10 |
 
 Sur le banc, la caméra voit environ 95 × 116 mm de la table. La carte STeaMi reste dans son plateau, à côté, reliée par le câble.
 
@@ -101,14 +109,28 @@ Sur le banc, la caméra voit environ 95 × 116 mm de la table. La carte STeaMi r
 - Format de chaque module : https://github.com/jacdac/jacdac/tree/main/devices/kittenbot. Le concentrateur n'en déclare pas.
 - Connecteur : 14,15 × 9,53 × 5,03 mm, mesuré le 2026-11-30 (`releves.md`).
 
-**À confirmer sur pièce** : les modules réels suivent le catalogue ; la place du concentrateur ; la hauteur des composants de la V1c
-près du bord de la carte.
+### Cotes reprises de la potence
+
+Décision de l'utilisateur (2026-12-19) : le matériel n'est pas disponible, on garde les cotes de la potence pour le Jacdac et
+l'USB-C. Certaines y sont des estimations. Le modèle prend donc des marges, et les essais les vérifient :
+
+| Cote | Origine | Si elle est fausse |
+|---|---|---|
+| Recouvrement du connecteur Jacdac sur la carte, 4 mm | estimation | le connecteur touche la traverse +X : J6 ne reste pas branché dans la pile |
+| Hauteur du connecteur par rapport au circuit | inconnue, enveloppe de 5,03 mm des deux côtés | sans risque, c'est le pire cas |
+| Épaisseur du câble Jacdac | non mesurée | encoches de la traverse à agrandir |
+| Fiche USB-C, 10 × 6,5 mm | volume de contrôle, non mesuré | rainure à approfondir, jusqu'à 1,5 mm de plus |
+
+**À confirmer aussi sur pièce** : les modules réels suivent le catalogue ; la hauteur des composants de la V1c près du bord de la
+carte ; les cotes du concentrateur. S'il ne tient pas dans les rangées 11 et 12, son support sera dessiné après mesure, hors de ce
+travail.
 
 ## Livrables
 
 - Modèles build123d dans `support-photo/cad/`, avec leurs cotes dans `Params`. `support_v1c` reste disponible.
 - STL, STEP et plans cotés, produits par `cad.exporter` : plateau de carte, plateau Jacdac, picot, potelet et éprouvette.
-- L'**éprouvette** : quelques trous de la table à des jeux différents, et un pion de pile avec son trou.
+- L'**éprouvette** : quelques trous de la table à des jeux différents, un pion de pile avec son trou, et un morceau du bord +X avec le logement
+  du connecteur J6 et sa traverse.
 - README : impression, usage et ordre des essais.
 
 Toutes les pièces s'impriment sans support.
@@ -126,7 +148,7 @@ Tests automatiques :
 
 Essais sur pièce, dans cet ordre, avant toute série :
 
-1. éprouvette et quelques picots, pour choisir les jeux ;
+1. éprouvette et quelques picots, avec la carte, un câble Jacdac et un module, pour choisir les jeux ;
 2. un plateau de carte, essayé sur le banc ;
 3. un second plateau, pour essayer la pile avec les câbles branchés ;
 4. le plateau Jacdac ;
