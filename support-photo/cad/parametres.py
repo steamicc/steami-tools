@@ -141,6 +141,23 @@ class Params:
     etiquette: tuple = (30, 9, 0.4)  # creux pour l'étiquette, face +Y : largeur, hauteur, profondeur
     etiquette_x: float = 20  # centre, à l'écart de la rainure USB-C
 
+    # --- Plateau Jacdac (format EC30 : github.com/jacdac/jacdac-docs, ddk/design/ec30) -------
+    grille: tuple = (10, 12)  # trous : colonnes, rangées
+    grille_pas: float = 10  # pas des trous de fixation EC30
+    grille_origine: tuple = (-53, -39.5)  # premier trou
+    table_epaisseur: float = 4
+    jupe: float = 3  # épaisseur de la jupe
+    jupe_moins_y: float = 1.8  # côté -Y : la jupe passe à côté de la carte du dessous
+    jupe_passage: float = 6  # hauteur libre devant J5 et J6, au-dessus du circuit du dessous
+    bossage_rayon: float = 4.6  # autour des trous des pions, sous la table
+    bossage_retrait: float = 1  # entre le bossage du pion 1 et le circuit du dessous
+    picot_tige: tuple = (4, 3.8)  # diamètre, longueur : ne dépasse pas sous la table
+    jeu_tige: float = 0.05  # par côté ; à choisir avec l'éprouvette
+    picot_collerette: tuple = (5, 6)  # diamètre, hauteur : le connecteur branché passe sous le module
+    picot_teton: tuple = (2.9, 3)  # diamètre, hauteur, pour le trou EC30 de 3,1 mm
+    potelet: tuple = (6, 25, 9)  # diamètre, hauteur, diamètre de la tête
+    module_bord: tuple = (2.5, 1.5)  # EC30 : du trou au bord, puis dépassement du connecteur
+
     # --- Champ de la caméra ----------------------------------------------------------------
     champ_ref: tuple = (140.6, 105.4)  # mesuré à champ_ref_distance de l'objectif
     champ_ref_distance: float = 119
