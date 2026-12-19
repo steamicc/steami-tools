@@ -335,7 +335,8 @@ Laisser libres les trous dans l'axe des connecteurs.
 
 1. Imprimer l'éprouvette Jacdac, deux éprouvettes des trous et quelques picots.
    - Poser la carte sur l'éprouvette Jacdac, câble branché sur J5 : le connecteur
-     ne doit pas toucher la traverse.
+     ne doit pas toucher la traverse, et doit pouvoir se retirer à plat. Le câble
+     doit tenir dans son passage de 5,5 mm (`passage_cable`).
    - Enfoncer un picot dans chaque trou **par la face qui était sur le plateau
      d'impression**, comme sur la table, imprimée à l'envers. Retenir le trou où la
      tige tient sans forcer (1 à 5 encoches : 0 ; 0,05 ; 0,1 ; 0,15 ; 0,2 mm de jeu

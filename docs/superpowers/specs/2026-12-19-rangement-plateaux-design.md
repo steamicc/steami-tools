@@ -59,9 +59,11 @@ Repère de `cad/parametres.py` : z = 0 au-dessus du circuit et du socle ; +X ver
   - deux pions (Ø 4, hauteur 3) sur le dessus, dans deux coins libres opposés, avec un trou rond et une boutonnière en dessous ;
   - hors de la carte, des rainures, du tunnel de batterie et des trous du banc ;
   - disposition asymétrique, pour interdire un plateau posé à l'envers.
-- **Jacdac branché dans la pile** : le logement du connecteur est ouvert de part en part sur la longueur du connecteur. Au-delà, une
-  traverse d'au moins 5 mm de haut referme le cadre, avec une encoche dessus et dessous pour le câble. Côté J5, il y a
-  19 mm entre le bout du connecteur (x = −40,7) et le bord du plateau (−60) : 2 mm de jeu et une traverse de 17,3 mm.
+- **Jacdac branché dans la pile** : le logement du connecteur est ouvert de part en part, sur 19,5 mm au-delà de la carte. C'est la
+  longueur du connecteur avec son manchon (18,5 mm) et 1 mm de jeu : il se branche et se retire à plat, carte en place. Au-delà, une
+  traverse de 10 mm de long referme le cadre. Elle ne laisse que le passage du câble plat (4,5 × 1,5 mm) : 5,5 mm de large,
+  3 mm de profondeur dessus et 1 mm dessous, soit 9 mm de haut sous le câble. Cotes du
+  [plan du connecteur](https://github.com/jacdac/jacdac-ddk/blob/main/connector/JACDAC-Connector-by-Yuliang-2020-11-28.pdf).
 - **USB-C dans la pile** : rainure de 8,5 mm de profondeur au lieu de 7,5, et dégagement de 1 mm sous le plateau, au-dessus de la
   fiche du dessous. Il reste 3,5 mm de matière.
 - **Pas de clip** : la carte est posée dans sa cuvette, comme dans le support actuel. Des clips gêneraient l'empilage. Le plateau se
@@ -125,9 +127,9 @@ l'USB-C. Certaines y sont des estimations. Le modèle prend donc des marges, et 
 
 | Cote | Origine | Si elle est fausse |
 |---|---|---|
-| Recouvrement du connecteur Jacdac sur la carte, 4 mm | estimation | 2 mm de marge avant de toucher la traverse |
+| Recouvrement du connecteur Jacdac sur la carte, 4 mm | estimation ; 5,5 mm au plus d'après le plan | sans effet sur le logement, dimensionné pour un connecteur sorti de la carte |
 | Hauteur du connecteur par rapport au circuit | inconnue, enveloppe de 5,03 mm des deux côtés | sans risque, c'est le pire cas |
-| Épaisseur du câble Jacdac | non mesurée | encoches de la traverse à agrandir |
+| Câble Jacdac, 4,5 × 1,5 mm | plan du fabricant, non mesuré sur nos câbles | `passage_cable` et `encoche_cable` à ajuster |
 | Fiche USB-C, 10 × 6,5 mm | volume de contrôle, non mesuré | rainure à approfondir, jusqu'à 1,5 mm de plus |
 
 **À confirmer aussi sur pièce** : les modules réels suivent le catalogue ; les cotes du concentrateur. S'il ne tient pas dans les rangées 11 et 12, son support sera dessiné après mesure, hors de ce

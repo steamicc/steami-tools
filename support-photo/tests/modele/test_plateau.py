@@ -81,6 +81,35 @@ def test_connecteur_moins_enfonce(le_plateau):
     assert (le_plateau & carte.jacdac_connecteurs(plateau.params_plateau(p))).volume < VIDE
 
 
+def test_connecteur_retirable_a_plat(le_plateau):
+    # carte en place, le connecteur et son manchon reculent jusqu'à quitter la carte, sans basculer
+    p = PARAMS
+    _, largeur, epaisseur = p.jacdac
+    for recouvrement in (5.5, p.jacdac_recouvrement, 0):  # 5,5 mm : fond du connecteur (plan jacdac-ddk)
+        connecteur = boite(-recouvrement, -largeur / 2, -p.pcb_epaisseur - epaisseur, p.jacdac_manchon, largeur,
+                           p.pcb_epaisseur + 2 * epaisseur)
+        place = carte.repere_carte(p, carte.repere_jacdac(p, p.jacdac_gerber[1], connecteur))
+        assert (le_plateau & place).volume < VIDE
+
+
+def test_passage_jacdac_a_la_largeur_du_cable(le_plateau):
+    p = PARAMS
+    e, x0 = p.support_epaisseur, plateau.gabarit(p)[0][0]
+    y = p.carte_point(p.jacdac_gerber[1])[1]
+    # le câble plat passe, au milieu du circuit, dans ce plateau et sous celui du dessus, avec du jeu
+    largeur, epaisseur = p.jacdac_cable[0] + 0.8, p.jacdac_cable[1] + 1
+    cable = boite(x0 - 5, y - largeur / 2, -(p.pcb_epaisseur + epaisseur) / 2, 25, largeur, epaisseur)
+    assert (le_plateau & cable).volume < VIDE
+    assert ((Pos(0, 0, e) * le_plateau) & cable).volume < VIDE
+    # de part et d'autre, la traverse est pleine sur toute la hauteur
+    for y0 in (y - 5.7, y + 2.8):
+        temoin = boite(x0, y0, -e, 9.5, 2.9, e)
+        assert (le_plateau & temoin).volume == pytest.approx(temoin.volume, abs=0.01)
+    # sous le câble aussi, sur 9 mm de haut
+    temoin = boite(x0, y - 2.7, 1 - e, 9.5, 5.4, 9)
+    assert (le_plateau & temoin).volume == pytest.approx(temoin.volume, abs=0.01)
+
+
 def test_jacdac_cote_bord_libre_du_banc():
     # J5 donne sur le côté -X, ouvert sur le banc ; J6 fait face à la paroi du socle et au poteau
     ergot, = plateau.params_plateau(PARAMS).jacdac_gerber

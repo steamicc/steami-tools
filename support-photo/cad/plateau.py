@@ -92,13 +92,14 @@ def passage_jacdac(p):
     e = p.support_epaisseur
     dessus, dessous = p.encoche_cable
     ergot, = p.jacdac_gerber
-    longueur = p.jacdac[0] - p.jacdac_recouvrement + p.jeu_traverse  # au-delà du bord de la carte
-    largeur = p.jacdac[1] + 2 * p.jeu_jacdac
-    traverse = boite(longueur, -largeur / 2 - 1, -e, 100, largeur + 2, e - dessus)
+    longueur = p.jacdac_manchon + p.jeu_traverse  # au-delà du bord de la carte : le connecteur en sort à plat
+    largeur, cable = p.jacdac[1] + 2 * p.jeu_jacdac, p.passage_cable
+    # pleine hauteur : elle referme aussi la rainure de la cuvette, de part et d'autre du câble
+    traverse = boite(longueur, -largeur / 2 - 1, -e, 100, largeur + 2, e)
     # connecteur : de part en part, depuis l'intérieur du rebord (sinon il en reste des éclats détachés)
     retrait = boite(-RECUL_JACDAC, -largeur / 2, -e - 1, longueur + RECUL_JACDAC, largeur, e + 2)
-    retrait += boite(longueur - 1, -largeur / 2, -dessus, 101, largeur, dessus + 1)  # câble de cette carte
-    retrait += boite(longueur - 1, -largeur / 2, -e - 1, 101, largeur, dessous + 1)  # câble de celle du dessous
+    retrait += boite(longueur - 1, -cable / 2, -dessus, 101, cable, dessus + 1)  # câble de cette carte
+    retrait += boite(longueur - 1, -cable / 2, -e - 1, 101, cable, dessous + 1)  # câble de celle du dessous
     traverse, retrait = (repere_carte(p, repere_jacdac(p, ergot, v)) for v in (traverse, retrait))
     return traverse & bloc(p), retrait
 
