@@ -23,7 +23,7 @@ manipuler le circuit. On veut aussi ranger les modules Jacdac après usage, et p
 - Les batteries : elles se rangent à part (décision de l'utilisateur).
 - Les plateaux V1a, V1b et micro:bit.
 - Montrer la carte et les modules sur la même image.
-- La pince SWD et l'ergot J5 : ils restent au support V1c (demande de l'utilisateur, 2026-12-19, pendant la réalisation).
+- La pince SWD et l'ergot J6 : ils restent au support V1c (demande de l'utilisateur, 2026-12-19, pendant la réalisation).
 - Empiler quoi que ce soit au-dessus du plateau Jacdac.
 
 ## Anti-objectifs
@@ -47,7 +47,7 @@ Repère de `cad/parametres.py` : z = 0 au-dessus du circuit et du socle ; +X ver
 ### Plateau de carte V1c
 
 - Même encombrement et même épaisseur (13 mm) que `support_v1c`, donc même position de la carte sous la caméra.
-- Reprend la cuvette : appui du circuit, jeu, encoches pour les doigts, rainures USB-C et Jacdac (J6 seul, près du bord), et le passage du fil de
+- Reprend la cuvette : appui du circuit, jeu, encoches pour les doigts, rainures USB-C et Jacdac (J5 seul, côté −X, le bord libre du banc), et le passage du fil de
   batterie vers la poche du socle.
 - **Ouvert de part en part sous la carte.** Il ne reste que le rebord d'appui de 2,5 mm. Le dessous du rebord est dégagé pour les
   composants proches du bord de la carte du dessous.
@@ -58,14 +58,14 @@ Repère de `cad/parametres.py` : z = 0 au-dessus du circuit et du socle ; +X ver
   - hors de la carte, des rainures, du tunnel de batterie et des trous du banc ;
   - disposition asymétrique, pour interdire un plateau posé à l'envers.
 - **Jacdac branché dans la pile** : le logement du connecteur est ouvert de part en part sur la longueur du connecteur. Au-delà, une
-  traverse d'au moins 5 mm de haut referme le cadre, avec une encoche dessus et dessous pour le câble. Il ne reste que
-  3,1 mm entre le bout du connecteur (x = 40,7) et le bord du plateau (43,8) : garder 0,5 mm de jeu et une traverse de 2,6 mm.
+  traverse d'au moins 5 mm de haut referme le cadre, avec une encoche dessus et dessous pour le câble. Côté J5, il y a
+  19 mm entre le bout du connecteur (x = −40,7) et le bord du plateau (−60) : 2 mm de jeu et une traverse de 17,3 mm.
 - **USB-C dans la pile** : rainure de 8,5 mm de profondeur au lieu de 7,5, et dégagement de 1 mm sous le plateau, au-dessus de la
   fiche du dessous. Il reste 3,5 mm de matière.
 - **Pas de clip** : la carte est posée dans sa cuvette, comme dans le support actuel. Des clips gêneraient l'empilage. Le plateau se
   porte à peu près à plat.
-- **Prise en main** : une encoche pour les doigts sur chaque côté ±X. Côté +X, elle est ouverte vers le haut, car la paroi du socle
-  est à 0,2 mm. Une zone plate d'au moins 30 × 8 mm sur la face +Y reçoit une
+- **Prise en main** : par les bords, sans encoche (décision pendant la réalisation : alignées dans la pile, elles n'offraient pas
+  de prise). Une zone plate d'au moins 30 × 8 mm sur la face +Y reçoit une
   étiquette, lisible dans la pile.
 
 Jeux dans la pile, au pas de 13 mm :
@@ -123,7 +123,7 @@ l'USB-C. Certaines y sont des estimations. Le modèle prend donc des marges, et 
 
 | Cote | Origine | Si elle est fausse |
 |---|---|---|
-| Recouvrement du connecteur Jacdac sur la carte, 4 mm | estimation | le connecteur touche la traverse +X : J6 ne reste pas branché dans la pile |
+| Recouvrement du connecteur Jacdac sur la carte, 4 mm | estimation | 2 mm de marge avant de toucher la traverse |
 | Hauteur du connecteur par rapport au circuit | inconnue, enveloppe de 5,03 mm des deux côtés | sans risque, c'est le pire cas |
 | Épaisseur du câble Jacdac | non mesurée | encoches de la traverse à agrandir |
 | Fiche USB-C, 10 × 6,5 mm | volume de contrôle, non mesuré | rainure à approfondir, jusqu'à 1,5 mm de plus |
@@ -135,8 +135,8 @@ travail.
 
 - Modèles build123d dans `support-photo/cad/`, avec leurs cotes dans `Params`. `support_v1c` reste disponible.
 - STL, STEP et plans cotés, produits par `cad.exporter` : plateau de carte, plateau Jacdac, picot, potelet et éprouvette.
-- L'**éprouvette** : quelques trous de la table à des jeux différents, un pion de pile avec son trou, et un morceau du bord +X avec le logement
-  du connecteur J6 et sa traverse.
+- L'**éprouvette** : quelques trous de la table à des jeux différents, un pion de pile avec son trou, et un morceau du bord −X avec le logement
+  du connecteur J5 et sa traverse.
 - README : impression, usage et ordre des essais.
 
 Toutes les pièces s'impriment sans support.

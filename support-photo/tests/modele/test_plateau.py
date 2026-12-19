@@ -50,7 +50,7 @@ def test_cale_sur_le_socle(le_plateau, le_socle, dx, dy):
 @pytest.mark.parametrize(
     "volume",
     [
-        lambda p: carte.jacdac_connecteurs(plateau.params_plateau(p)),  # J6 seulement
+        lambda p: carte.jacdac_connecteurs(plateau.params_plateau(p)),  # J5 seulement
         carte.fiche_usb,
         lambda p: Pos(0, 0, -1.6) * carte.fiche_usb(p),  # fiche partant du dessous du circuit
         support.batterie_tunnel,
@@ -76,29 +76,37 @@ def test_ouvert_sous_la_carte(le_plateau):
 
 
 def test_connecteur_moins_enfonce(le_plateau):
-    # 4 mm de recouvrement est une estimation : avec 3 mm, un connecteur centré sur le circuit passe au-dessus de
-    # la traverse, et un plateau redessiné reste entier
-    p = replace(PARAMS, jacdac_recouvrement=3)
-    demi = (p.jacdac[2] - p.pcb_epaisseur) / 2
-    centre = carte.jacdac_connecteurs(plateau.params_plateau(p))
-    centre &= boite(-100, -100, -p.pcb_epaisseur - demi, 200, 200, p.jacdac[2])
-    assert centre.volume > 1
-    assert (le_plateau & centre).volume < VIDE
-    assert len(plateau.plateau_carte(p).solids()) == 1
+    # 4 mm de recouvrement est une estimation : avec 2,5 mm, le connecteur passe encore
+    p = replace(PARAMS, jacdac_recouvrement=2.5)
+    assert (le_plateau & carte.jacdac_connecteurs(plateau.params_plateau(p))).volume < VIDE
 
 
-def test_plein_du_cote_de_j5_et_de_j8(le_plateau):
-    # ni rainure pour la pince SWD, ni logement pour le connecteur de J5 (demande de l'utilisateur)
-    for y in (PARAMS.carte_point(PARAMS.jacdac_gerber[1])[1], PARAMS.carte_point(PARAMS.j8_gerber)[1]):
-        temoin = boite(-48, y - 3, -PARAMS.support_epaisseur, 10, 6, PARAMS.support_epaisseur)
+def test_jacdac_cote_bord_libre_du_banc():
+    # J5 donne sur le côté -X, ouvert sur le banc ; J6 fait face à la paroi du socle et au poteau
+    ergot, = plateau.params_plateau(PARAMS).jacdac_gerber
+    assert PARAMS.carte_point(ergot)[0] < 0
+
+
+def test_plein_du_cote_de_j6_et_de_j8(le_plateau):
+    # ni rainure pour la pince SWD, ni logement pour le connecteur de J6 (demande de l'utilisateur)
+    for x, (_, y) in ((32.5, PARAMS.carte_point(PARAMS.jacdac_gerber[0])), (-48, PARAMS.carte_point(PARAMS.j8_gerber))):
+        temoin = boite(x, y - 3, -PARAMS.support_epaisseur, 10, 6, PARAMS.support_epaisseur)
         assert (le_plateau & temoin).volume == pytest.approx(temoin.volume, abs=0.01)
 
 
-def test_pas_de_languette_autour_de_j5(le_plateau):
+def test_pas_de_languette_autour_de_j6(le_plateau):
     # les fentes du circuit, de part et d'autre de l'ergot, n'ont que 1,7 mm : rien ne doit y entrer
-    x0 = PARAMS.carte_bbox[0][0]
-    y = PARAMS.carte_point(PARAMS.jacdac_gerber[1])[1]
-    assert (le_plateau & boite(x0 + 0.5, y - 5.5, -20, 6, 11, 30)).volume < VIDE
+    x1 = PARAMS.carte_bbox[1][0]
+    y = PARAMS.carte_point(PARAMS.jacdac_gerber[0])[1]
+    assert (le_plateau & boite(x1 - 6.5, y - 5.5, -20, 6, 11, 30)).volume < VIDE
+
+
+def test_bords_lateraux_pleins(le_plateau):
+    # au-dessus de Jacdac, les deux bords sont droits, sans encoche
+    e = PARAMS.support_epaisseur
+    (x0, _), (x1, _) = plateau.gabarit(PARAMS)
+    for temoin in (boite(x0, 25, -e, 5, 50, e), boite(x1 - 5, 25, -e, 2, 50, e)):
+        assert (le_plateau & temoin).volume == pytest.approx(temoin.volume, abs=0.01)
 
 
 # --- Pile ----------------------------------------------------------------------------------
@@ -140,7 +148,7 @@ def test_eprouvette_jacdac(le_plateau):
     assert len(eprouvette.solids()) == 1
     assert (eprouvette - le_plateau).volume < VIDE
     assert (eprouvette & carte.jacdac_connecteurs(plateau.params_plateau(PARAMS))).volume < VIDE
-    assert eprouvette.bounding_box().max.X == pytest.approx(le_plateau.bounding_box().max.X, abs=1e-3)
+    assert eprouvette.bounding_box().min.X == pytest.approx(le_plateau.bounding_box().min.X, abs=1e-3)
 
 
 def test_a_plat():

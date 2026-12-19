@@ -55,7 +55,7 @@ def cotes(releves):
         ("poteau", "vis_pied_entraxe_y", 20),
         ("plateau-carte", "plateau_epaisseur", 13),
         ("plateau-carte", "pion_pile", 4),
-        ("plateau-carte", "traverse", 43.8 - (30.53 + 14.15 - 4 + 0.5)),
+        ("plateau-carte", "traverse", 60 - (30.54 + 14.15 - 4 + 2)),
         ("plateau-carte", "rebord_epaisseur", 2.5),
         ("plateau-jacdac", "grille_pas", 10),
         ("plateau-jacdac", "trou_tige", 4 + 2 * 0.05),

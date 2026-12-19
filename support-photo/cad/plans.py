@@ -316,11 +316,12 @@ def plan_plateau_carte(p):
     plan.cote((a[0] - p.pion[0] / 2, a[1]), (a[0] + p.pion[0] / 2, a[1]), -4, "pion_pile")
     plan.cote((b[0], a[1]), a, y1 - a[1] + 8, "pions_pile_x")
     plan.cote((x0, b[1]), (x0, a[1]), 8, "pions_pile_y")
-    bord = p.carte_bbox[1][0] + p.jacdac[0] - p.jacdac_recouvrement + p.jeu_traverse
-    yj = p.carte_point(p.jacdac_gerber[0])[1]
+    longueur = p.jacdac[0] - p.jacdac_recouvrement + p.jeu_traverse
+    bord = p.carte_point(p.carte_bbox[0])[0] - longueur
+    yj = p.carte_point(p.jacdac_gerber[1])[1]
     wj = p.jacdac[1] / 2 + p.jeu_jacdac
-    plan.cote((bord, yj - wj), (x1, yj - wj), -6, "traverse")
-    plan.cote((bord - 4, yj - wj), (bord - 4, yj + wj), 6, "logement_jacdac")
+    plan.cote((x0, yj - wj), (bord, yj - wj), -6, "traverse")
+    plan.cote((bord + 6, yj - wj), (bord + 6, yj + wj), 4, "logement_jacdac")
 
     # coupe dans le bout arrondi, à l'écart de Jacdac : rebord et paliers
     y, dy = 28, -115

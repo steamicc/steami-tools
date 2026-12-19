@@ -304,9 +304,9 @@ près à plat. Les plateaux s'empilent tous dans le même sens, au pas de 13 mm.
 Le dessous est ouvert, et les composants d'une carte se logent dans le plateau
 du dessus.
 
-- Le câble USB-C et un câble Jacdac sur J6 peuvent rester branchés dans la
+- Le câble USB-C et un câble Jacdac sur J5 peuvent rester branchés dans la
   pile. Pour en brancher un, sortir d'abord le plateau.
-- J5 et la pince SWD ne sont pas accessibles : utiliser le support V1c.
+- J6 et la pince SWD ne sont pas accessibles : utiliser le support V1c.
 - La batterie se range à part. Sur le banc, son fil passe toujours vers la
   poche du socle.
 - Un creux de 30 × 9 mm, à côté de la prise USB-C, reçoit une étiquette visible
@@ -330,7 +330,7 @@ Laisser libres les trous dans l'axe des connecteurs.
 ### Ordre des essais
 
 1. Imprimer les deux éprouvettes et quelques picots. Avec la carte et un câble
-   Jacdac sur J6, vérifier que le connecteur ne touche pas la traverse. Choisir
+   Jacdac sur J5, vérifier que le connecteur ne touche pas la traverse. Choisir
    le trou où la tige tient sans forcer (1 à 5 encoches : 0 ; 0,05 ; 0,1 ; 0,15 ;
    0,2 mm de jeu par côté), et reporter ce jeu dans `jeu_tige`.
 2. Imprimer un plateau de carte et l'essayer sur le banc.

@@ -57,8 +57,8 @@ def passages(p):
     ergot, = params_plateau(p).jacdac_gerber
     volume = repere_carte(p, repere_jacdac(p, ergot, boite(0, -largeur / 2, -e - 1, 100, largeur, p.jupe_passage + 1)))
     (x0, _), (x1, _) = gabarit(p)
-    longueur = p.prise[0]
-    for x, y in ((x0 - 1, p.prise_y[0]), (x1 - p.jupe - 1, p.prise_y[1])):
+    longueur = p.jupe_prise
+    for x, y in ((x0 - 1, p.jupe_prise_y[0]), (x1 - p.jupe - 1, p.jupe_prise_y[1])):
         volume += boite(x, y - longueur / 2, -e - 1, p.jupe + 2, longueur, e - p.table_epaisseur + 1)
     return volume
 

@@ -15,8 +15,8 @@ RECUL_JACDAC = 9  # la cuvette entaille le rebord sur 6 mm, il en fait 2,5
 
 
 def params_plateau(p):
-    """Variante pour les plateaux : J6 seul, près du bord (J5 et la pince SWD restent au support du banc)."""
-    return replace(p, usb_profondeur=p.plateau_usb_profondeur, jacdac_gerber=p.jacdac_gerber[:1])
+    """Variante pour les plateaux : J5 seul, sur le bord libre du banc (J6 et la pince SWD restent au support)."""
+    return replace(p, usb_profondeur=p.plateau_usb_profondeur, jacdac_gerber=p.jacdac_gerber[1:])
 
 
 def gabarit(p):
@@ -79,7 +79,7 @@ def trous_de_pile(p):
 
 
 def passage_jacdac(p):
-    """Passage du câble de J6, p venant de params_plateau : (matière de la traverse à ajouter, volume à retirer)."""
+    """Passage du câble de J5, p venant de params_plateau : (matière de la traverse à ajouter, volume à retirer)."""
     e = p.support_epaisseur
     dessus, dessous = p.encoche_cable
     ergot, = p.jacdac_gerber
@@ -94,11 +94,11 @@ def passage_jacdac(p):
     return traverse & bloc(p), retrait
 
 
-def degagement_j5(p):
-    """Dégagement de l'ergot J5, jusqu'au bord de la carte : sans lui, des languettes entreraient dans ses fentes."""
+def degagement_j6(p):
+    """Dégagement de l'ergot J6, jusqu'au bord de la carte : sans lui, des languettes entreraient dans ses fentes."""
     largeur = p.jacdac[1] + 2 * p.jeu_jacdac
     e = p.support_epaisseur
-    return repere_carte(p, repere_jacdac(p, p.jacdac_gerber[1], boite(
+    return repere_carte(p, repere_jacdac(p, p.jacdac_gerber[0], boite(
         -RECUL_JACDAC, -largeur / 2, -e - 1, RECUL_JACDAC + p.jeu_carte, largeur, e + 2)))
 
 
@@ -107,15 +107,6 @@ def degagement_usb(p):
     h = p.plateau_usb_degagement
     return repere_carte(p, Rot(0, 0, p.usb_angle) * boite(
         -p.usb_largeur / 2, p.usb_rayon_depart, -p.support_epaisseur - 1, p.usb_largeur, 200, h + 1))
-
-
-def prises(p):
-    """Encoches pour les doigts sur les côtés ±X, sur toute la hauteur : la paroi du socle est à 0,2 mm côté +X."""
-    (x0, _), (x1, _) = gabarit(p)
-    longueur, profondeur = p.prise
-    e = p.support_epaisseur
-    return (boite(x0 - 1, p.prise_y[0] - longueur / 2, -e - 1, profondeur + 1, longueur, e + 2)
-            + boite(x1 - profondeur, p.prise_y[1] - longueur / 2, -e - 1, profondeur + 1, longueur, e + 2))
 
 
 def creux_etiquette(p):
@@ -129,11 +120,11 @@ def creux_etiquette(p):
 def plateau_carte(p):
     """Plateau d'une carte V1c, en place dans le logement du socle (dessus à z = 0)."""
     verifier_potence(p)
-    j5 = degagement_j5(p)
+    j6 = degagement_j6(p)
     p = params_plateau(p)
     traverse, passage = passage_jacdac(p)
     piece = bloc(p) - cuvette(p, pince=False) - ouverture(p) - batterie_tunnel(p)
-    piece = piece + traverse - passage - j5 - degagement_usb(p) - prises(p) - creux_etiquette(p)
+    piece = piece + traverse - passage - j6 - degagement_usb(p) - creux_etiquette(p)
     return piece - trous_des_pions(p) - trous_de_pile(p) + pions_de_pile(p)
 
 
@@ -143,6 +134,6 @@ def plateau_carte_a_plat(p):
 
 
 def eprouvette_jacdac_a_plat(p):
-    """Essai rapide du côté J6, le plus serré : logement du connecteur, traverse et bord de la carte."""
+    """Essai rapide du côté J5 : logement du connecteur, traverse et bord de la carte."""
     e = p.support_epaisseur
-    return Pos(0, 0, e) * (plateau_carte(p) & boite(15, 0, -e - 1, 100, 30, e + 2))
+    return Pos(0, 0, e) * (plateau_carte(p) & boite(-115, 0, -e - 1, 100, 30, e + 2))
