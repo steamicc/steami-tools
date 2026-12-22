@@ -343,7 +343,9 @@ Laisser libres les trous dans l'axe des connecteurs.
      par côté).
    - Emboîter le pion d'une éprouvette dans le trou de l'autre : il doit entrer
      sans forcer. Sinon, augmenter `jeu_pion`.
-   - Si le jeu retenu n'est pas 0,05 mm, le reporter dans `jeu_tige`
+   - Le premier essai (2026-12-22) a retenu le trou 3, soit 0,1 mm, valeur de
+     `jeu_tige`. Avec une autre imprimante ou un autre filament, refaire l'essai
+     et, si le trou retenu change, reporter son jeu dans `jeu_tige`
      (`cad/parametres.py`), puis **régénérer les fichiers avant d'imprimer la
      table** : `~/venvs/build123d/bin/python -m cad.exporter`.
 2. Imprimer un plateau de carte et l'essayer sur le banc.

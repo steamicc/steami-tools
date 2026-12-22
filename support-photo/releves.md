@@ -27,5 +27,6 @@ bout arrondi, vu de dessus.
 | Hauteur objectif → carte | 116 mm jusqu'au dessus du circuit (objectif à 120 mm de la table, circuit de la V1c posée à 10 − 6 = 4 mm) | utilisateur + calcul | 2026-11-27 |
 | Hauteurs de la V1c | de −5,33 mm (connecteur de batterie J1, dessous) à +5 mm (D-PAD, dessus), depuis le dessus du circuit ; l'écran, absent du modèle, reste à 6 mm | `V1c-IndC/STEP` de steami-reference-design | 2026-12-19 |
 | Bout micro:bit de la V1c | aucun composant à moins de 7 mm du bord | `V1c-IndC/Pick and Place` de steami-reference-design | 2026-12-19 |
+| Jeu des picots | trou 3 de `eprouvette-trous` (0,1 mm par côté) : le picot entre et sort sans forcer ; le trou 2 (0,05 mm) oblige à forcer pour le sortir | essai d'insertion, picot enfoncé par la face posée sur le plateau d'impression | 2026-12-22 |
 | Câble Jacdac | câble plat de 4,5 × 1,5 mm ; connecteur de 9,5 × 4,65 mm, 18,5 mm de long avec son manchon ; carte engagée de 5,5 mm au plus ; non vérifié sur nos câbles | github.com/jacdac/jacdac-ddk, `connector/JACDAC-Connector-by-Yuliang-2020-11-28.pdf` | 2026-12-19 |
 | Modules Jacdac (EC30) | trous de 3,1 mm au pas de 10 mm, bord à 2,5 mm des trous, connecteurs dépassant de 1,5 mm ; non vérifié sur les modules | github.com/jacdac/jacdac-docs, `ddk/design/ec30.mdx` ; formats : github.com/jacdac/jacdac, `devices/kittenbot` | 2026-12-19 |
