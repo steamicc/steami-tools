@@ -157,7 +157,7 @@ class Params:
     bossage_rayon: float = 4.6  # autour des trous des pions, sous la table
     bossage_retrait: float = 1  # entre le bossage du pion 1 et le circuit du dessous
     picot_tige: tuple = (4, 3.8)  # diamètre, longueur : ne dépasse pas sous la table
-    jeu_tige: float = 0.05  # par côté ; à choisir avec l'éprouvette
+    jeu_tige: float = 0.1  # par côté : trou 3 de l'éprouvette, le picot entre et sort sans forcer (2026-12-22)
     chanfrein_tige: float = 0.4  # bout des tiges et entrée des trous : pied d'éléphant de la première couche
     picot_collerette: tuple = (5, 6)  # diamètre, hauteur : le connecteur branché passe sous le module
     picot_teton: tuple = (2.9, 3)  # diamètre, hauteur, pour le trou EC30 de 3,1 mm

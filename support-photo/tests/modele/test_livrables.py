@@ -59,7 +59,7 @@ def cotes(releves):
         ("plateau-carte", "passage_cable", 5.5),
         ("plateau-carte", "rebord_epaisseur", 2.5),
         ("plateau-jacdac", "grille_pas", 10),
-        ("plateau-jacdac", "trou_tige", 4 + 2 * 0.05),
+        ("plateau-jacdac", "trou_tige", 4 + 2 * 0.1),  # trou 3 de l'éprouvette (2026-12-22)
         ("plateau-jacdac", "table_epaisseur", 4),
         ("plateau-jacdac", "hauteur", 13),
     ],
