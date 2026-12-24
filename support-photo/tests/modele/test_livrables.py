@@ -124,4 +124,9 @@ def test_stl_a_jour(nom, stl_regeneres):
     versionne = RACINE / "stl" / f"{nom}.stl"
     assert versionne.exists(), f"{versionne} manquant : lancer python -m cad.exporter --stl"
     regenere, attendu = triangles_tries(stl_regeneres / f"{nom}.stl"), triangles_tries(versionne)
-    assert len(regenere) == len(attendu) and (regenere == attendu).all(), "STL périmé : lancer python -m cad.exporter --stl"
+    ecart = ""
+    if len(regenere) == len(attendu):
+        a, b = (t.view(float).reshape(len(t), 9) for t in (regenere, attendu))
+        diff = a != b
+        ecart = f" ({diff.sum()} valeurs différentes, écart max {abs(a - b).max():.3g}, ex. {a[diff][:3]} au lieu de {b[diff][:3]})"
+    assert len(regenere) == len(attendu) and (regenere == attendu).all(), "STL périmé : lancer python -m cad.exporter --stl" + ecart
