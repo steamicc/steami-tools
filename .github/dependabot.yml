@@ -18,17 +18,3 @@ updates:
       # Une version majeure d'action se monte à la main, une PR par action.
       - dependency-name: "*"
         update-types: ["version-update:semver-major"]
-
-  - package-ecosystem: pip
-    # support-photo/requirements.txt épingle tout l'environnement de build123d
-    # et du noyau OCP (le volume des pièces dépend de sa version) ; il se met à
-    # jour à la main (uv pip freeze, puis les tests). Tout est ignoré : les
-    # règles ignore s'appliquent aussi aux correctifs de sécurité, donc aucune
-    # PR de Dependabot sur ce fichier (les alertes restent visibles).
-    directory: "/support-photo"
-    schedule:
-      interval: monthly
-    commit-message:
-      prefix: "chore(deps)"
-    ignore:
-      - dependency-name: "*"

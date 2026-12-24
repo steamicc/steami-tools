@@ -1,6 +1,10 @@
 # steami-tools
 
-Une collection d'outils pour faciliter les essais et le développement.
+Une collection d'outils web pour faciliter les essais et le développement, à ouvrir depuis
+<https://steamicc.github.io/steami-tools/>.
+
+La potence photo, le plateau de rangement et la table Jacdac, à imprimer en 3D, sont dans
+[steami-3d-prints](https://github.com/steamicc/steami-3d-prints).
 
 ## Financement
 
