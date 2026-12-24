@@ -3,7 +3,8 @@
 Les trous de fixation des modules portent les signaux et l'alimentation du bus : tout y est en plastique.
 """
 
-from build123d import Align, Cone, Pos, Rot
+from build123d import Align, Cone, Location, Pos, Rot
+from OCP.gp import gp_Trsf
 
 from cad.carte import repere_carte, repere_jacdac
 from cad.formes import boite, cylindre, oblong
@@ -97,8 +98,9 @@ def fendre(p, piece):
 def coucher(p, debout):
     """Pièce debout couchée sur un méplat côté -X, axe selon +X, pour l'imprimer sans support."""
     m = p.picot_meplat
-    piece = Rot(0, -90, 0) * (debout - boite(-20, -20, -1, 20 - m, 40, 100))
-    return Pos(0, 0, -piece.bounding_box().min.Z) * piece
+    quart = gp_Trsf()  # (x, y, z) -> (-z, y, x + m) : matrice exacte, sans cosinus à 1e-16 qui varient d'une machine à l'autre
+    quart.SetValues(0, 0, -1, 0, 0, 1, 0, 0, 1, 0, 0, m)
+    return Location(quart) * (debout - boite(-20, -20, -1, 20 - m, 40, 100))
 
 
 def picot_debout(p):
