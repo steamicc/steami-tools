@@ -230,6 +230,7 @@ VIRTUAL_ENV=~/venvs/build123d uv pip install -r requirements.txt
 | `cad/potence.py` | potence assemblée, champ de la caméra |
 | `cad/plans.py`, `cad/exporter.py` | plans cotés, export des STL, STEP et plans |
 | `cad/carte_contour.json` | contour de la carte, généré |
+| `outils/illustration_potelets.py` | illustration des potelets (`images/potelets.webp`), d'après les STL |
 
 Exporter toutes les pièces (STL et STEP) et les plans :
 
@@ -332,6 +333,15 @@ Laisser libres les trous dans l'axe des connecteurs.
   plateau, à côté, reliée par le câble Jacdac.
 - Un kit A de KittenBot tient sur les dix premières rangées. Les deux dernières
   servent aux câbles, enroulés sur les potelets.
+
+Pour ranger un câble Jacdac sur le plateau, planter deux potelets dans les
+dernières rangées, comme des picots, et enrouler le câble autour des deux. La
+tête retient les spires.
+
+![Deux potelets plantés dans l'avant-dernière rangée, câble enroulé autour, et vue de côté d'un potelet](images/potelets.webp)
+
+L'image se régénère avec `outils/illustration_potelets.py`, d'après les STL :
+la table et les potelets en viennent, le câble est dessiné.
 
 ### Ordre des essais
 
