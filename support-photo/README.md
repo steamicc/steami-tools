@@ -292,12 +292,14 @@ et ne lancer la série qu'après l'essai de deux plateaux.
 | Éprouvette des trous | `stl/eprouvette-trous.stl` | à plat, pion vers le haut | 2 |
 | Plateau de carte | `stl/plateau-carte.stl` | à plat, pions vers le haut | 1 par carte |
 | Plateau Jacdac | `stl/plateau-jacdac.stl` | table sur le plateau d'impression, jupe vers le haut | 1 par kit |
-| Picot | `stl/picot.stl` | debout, tige en bas | 2 par module |
-| Potelet | `stl/potelet.stl` | debout, tige en bas | 2 pour les câbles |
+| Picot | `stl/picot.stl` | couché, sur son méplat | 2 par module |
+| Potelet | `stl/potelet.stl` | couché, sur son méplat | 2 pour les câbles |
 
-Aucune pièce ne demande de supports. Les picots et les potelets ne reposent que
-sur une tige de 4 mm : les imprimer par lots, avec une bordure à ébavurer
-ensuite.
+Aucune pièce ne demande de supports. Les picots et les potelets s'impriment
+couchés, sur un méplat : les couches suivent leur longueur, et ils ne cassent
+plus à la jonction de deux couches comme debout. Leur tige est fendue : au
+repos, elle dépasse le trou de 0,1 mm par côté (`serrage_tige`), et ses deux
+moitiés se resserrent à l'enfoncement.
 
 ### Plateau de carte
 
@@ -338,16 +340,18 @@ Laisser libres les trous dans l'axe des connecteurs.
      ne doit pas toucher la traverse, et doit pouvoir se retirer à plat. Le câble
      doit tenir dans son passage de 5,5 mm (`passage_cable`).
    - Enfoncer un picot dans chaque trou **par la face qui était sur le plateau
-     d'impression**, comme sur la table, imprimée à l'envers. Retenir le trou où la
-     tige tient sans forcer (1 à 5 encoches : 0 ; 0,05 ; 0,1 ; 0,15 ; 0,2 mm de jeu
-     par côté).
+     d'impression**, comme sur la table, imprimée à l'envers (1 à 5 encoches : 0 ;
+     0,05 ; 0,1 ; 0,15 ; 0,2 mm de jeu par côté). Avec la tige fendue, il doit
+     s'enfoncer à la main dans le trou 3, celui de la table, et y tenir quand on
+     retourne l'éprouvette. S'il force, réduire `serrage_tige` ; s'il tombe,
+     l'augmenter.
    - Emboîter le pion d'une éprouvette dans le trou de l'autre : il doit entrer
      sans forcer. Sinon, augmenter `jeu_pion`.
    - Le premier essai (2026-12-22) a retenu le trou 3, soit 0,1 mm, valeur de
-     `jeu_tige`. Avec une autre imprimante ou un autre filament, refaire l'essai
-     et, si le trou retenu change, reporter son jeu dans `jeu_tige`
-     (`cad/parametres.py`), puis **régénérer les fichiers avant d'imprimer la
-     table** : `~/venvs/build123d/bin/python -m cad.exporter`.
+     `jeu_tige`. Mais les picots pleins, imprimés debout, entraient mal dans la
+     table (2026-12-24) : d'où la tige fendue. Après un changement de
+     `serrage_tige` ou de `jeu_tige` (`cad/parametres.py`), **régénérer les
+     fichiers avant d'imprimer** : `~/venvs/build123d/bin/python -m cad.exporter`.
 2. Imprimer un plateau de carte et l'essayer sur le banc.
 3. Imprimer un second plateau et essayer la pile, câbles branchés.
 4. Imprimer le plateau Jacdac.

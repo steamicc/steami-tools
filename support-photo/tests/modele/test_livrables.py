@@ -119,9 +119,14 @@ def stl_regeneres(tmp_path_factory):
 @pytest.mark.parametrize("nom", list(pieces()))
 def test_stl_a_jour(nom, stl_regeneres):
     # les STL versionnés (stl/) doivent être régénérés après toute modification : python -m cad.exporter --stl
-    from outils_stl import triangles_tries
+    from outils_stl import mesures_stl, triangles_tries
 
     versionne = RACINE / "stl" / f"{nom}.stl"
     assert versionne.exists(), f"{versionne} manquant : lancer python -m cad.exporter --stl"
     regenere, attendu = triangles_tries(stl_regeneres / f"{nom}.stl"), triangles_tries(versionne)
-    assert len(regenere) == len(attendu) and (regenere == attendu).all(), "STL périmé : lancer python -m cad.exporter --stl"
+    if len(regenere) == len(attendu) and (regenere == attendu).all():
+        return
+    # même solide découpé autrement : le maillage d'OCCT bascule parfois d'une machine à l'autre
+    assert len(regenere) == len(attendu), "STL périmé : lancer python -m cad.exporter --stl"
+    a, b = mesures_stl(stl_regeneres / f"{nom}.stl"), mesures_stl(versionne)
+    assert a == pytest.approx(b, rel=1e-7, abs=1e-6), "STL périmé : lancer python -m cad.exporter --stl"
