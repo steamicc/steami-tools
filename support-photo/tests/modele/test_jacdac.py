@@ -9,7 +9,7 @@ pytest.importorskip("build123d")
 from build123d import Pos  # noqa: E402
 
 from cad import carte, jacdac, plateau, socle  # noqa: E402
-from cad.formes import cylindre  # noqa: E402
+from cad.formes import boite, cylindre  # noqa: E402
 from cad.parametres import PARAMS  # noqa: E402
 from outils_stl import VIDE  # noqa: E402
 
@@ -83,9 +83,63 @@ def test_entrees_des_tiges_chanfreinees(table):
     p = PARAMS
     assert (table & _cone(p, *jacdac.trou(p, 4, 5), -0.05)).volume < VIDE
     assert (jacdac.eprouvette_trous_a_plat(p) & _cone(p, 20, 12, 0)).volume < VIDE
-    for piece in (jacdac.picot_a_plat(p), jacdac.potelet_a_plat(p)):
-        couronne = cylindre(0, 0, 0, 3, 0.05) - cylindre(0, 0, 0, p.picot_tige[0] / 2 - 0.3, 0.05)
+    for piece in (jacdac.picot_debout(p), jacdac.potelet_debout(p)):
+        bout = p.picot_tige[0] / 2 + p.jeu_tige + p.serrage_tige - p.chanfrein_tige
+        couronne = cylindre(0, 0, 0, 3, 0.05) - cylindre(0, 0, 0, bout + 0.05, 0.05)
         assert (piece & couronne).volume < VIDE
+
+
+def _rayon_trou(p):
+    return p.picot_tige[0] / 2 + p.jeu_tige
+
+
+@pytest.mark.parametrize("piece", ["picot_debout", "potelet_debout"])
+def test_tige_fendue_plus_grosse_que_le_trou(piece):
+    # au repos, la tige dépasse le trou de la table sur les deux moitiés : elle serre en se refermant
+    p = PARAMS
+    debout = getattr(jacdac, piece)(p)
+    r, z = _rayon_trou(p), p.picot_tige[1] / 2
+    anneau = cylindre(0, 0, z, r + p.serrage_tige - 0.02, 0.1) - cylindre(0, 0, z, r + 0.01, 0.1)
+    for cote in (1, -1):
+        demi = boite(-5, 0 if cote > 0 else -5, -1, 10, 5, 20)
+        assert (debout & anneau & demi).volume > 0.01, cote
+
+
+@pytest.mark.parametrize("piece", ["picot_debout", "potelet_debout"])
+def test_fente_traverse_la_tige_et_entame_le_dessus(piece):
+    p = PARAMS
+    largeur, entame = p.picot_fente
+    assert largeur >= 0.6  # imprimable
+    assert largeur > 2 * p.serrage_tige  # les deux moitiés se referment avant de se toucher
+    fente = boite(-5, -largeur / 2 + 0.05, 0, 10, largeur - 0.1, p.picot_tige[1] + entame - 0.05)
+    assert (getattr(jacdac, piece)(p) & fente).volume < VIDE
+
+
+@pytest.mark.parametrize("piece", ["picot_a_plat", "potelet_a_plat"])
+def test_couche_sur_un_meplat(piece):
+    # imprimé couché, axe selon X : tige, corps et bout reposent sur le plateau d'impression
+    p = PARAMS
+    objet = getattr(jacdac, piece)(p)
+    b = objet.bounding_box()
+    assert b.size.X > 2 * b.size.Z
+    pied = boite(b.min.X - 1, -10, 0, b.size.X + 2, 20, 0.05)
+    contact = objet & pied
+    cb = contact.bounding_box()
+    assert cb.min.X == pytest.approx(b.min.X, abs=1)  # dès le bout de la tige
+    assert cb.max.X > b.max.X - 1.5  # jusqu'au bout du téton ou de la tête
+    for x in [b.min.X + 1, (b.min.X + b.max.X) / 2, b.max.X - 1.5]:
+        tranche = boite(x - 0.25, -10, 0, 0.5, 20, 0.05)
+        assert (objet & tranche).volume > 0.5 * 0.05 * 0.5, x
+
+
+def test_le_teton_passe_dans_le_trou_ec30():
+    # le méplat et la fente ne grossissent pas le téton : il passe dans le trou de 3,1 mm
+    p = PARAMS
+    debout = jacdac.picot_debout(p)
+    z = p.picot_tige[1] + p.picot_collerette[1]
+    autour = cylindre(0, 0, z + 0.01, 5, p.picot_teton[1]) - cylindre(0, 0, z, 3.1 / 2 - 0.05, 10)
+    assert (debout & autour).volume < VIDE
+    assert debout.bounding_box().max.Z == pytest.approx(z + p.picot_teton[1], abs=1e-3)
 
 
 def test_picot_dans_l_ec30():

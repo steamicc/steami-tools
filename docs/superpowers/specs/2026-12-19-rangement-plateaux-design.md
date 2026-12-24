@@ -91,11 +91,12 @@ Une table percée sur une jupe, de même encombrement que le plateau de carte : 
 - **Grille de trous au pas de 10 mm**, 10 colonnes × 12 rangées. C'est le pas des trous de fixation du format EC30.
 - **Picots amovibles en plastique**, enfoncés seulement où il en faut. Des picots fixes sur toute la grille bloqueraient les
   connecteurs, qui sortent dans l'axe des trous. Chaque picot a trois parties :
-  - une tige serrée dans la table, de 4 mm de long au plus ;
+  - une tige serrée dans la table, de 4 mm de long au plus, fendue pour faire ressort (les tiges pleines entraient mal, 2026-12-24) ;
   - une collerette (Ø 5 au plus) qui porte le module 6 mm au-dessus de la table, pour laisser passer le connecteur ;
   - un téton d'environ Ø 2,9 pour le trou de 3,1 mm du module.
 - Deux picots en diagonale suffisent par module. Ils peuvent rester sur le module.
 - **Potelets amovibles**, même tige, pour enrouler les câbles.
+- Picots et potelets s'impriment couchés sur un méplat, sans support : debout, ils cassaient entre deux couches.
 - Rangement du kit A, en trous occupés (entraxe + 1 dans chaque sens) :
 
 | Rangées | Modules | Colonnes |
