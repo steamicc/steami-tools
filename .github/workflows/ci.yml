@@ -13,7 +13,6 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  # Nom de job stable : c'est le contexte exigé par les règles du dépôt.
   # Lint Python et contrôle des pages statiques.
   lint:
     name: lint
@@ -46,3 +45,18 @@ jobs:
 
       - name: Pages statiques (syntaxe JavaScript, fichiers référencés)
         run: python .github/scripts/verifier_pages.py
+
+  # Vert si tous les autres jobs du workflow le sont. Check exigé : ne pas le renommer.
+  ci-ok:
+    name: ci-ok
+    needs: [lint]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Lire le résultat des autres jobs
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: |
+          jq -r 'to_entries[] | "\(.key): \(.value.result)"' <<< "$RESULTS"
+          jq -e 'all(.[]; .result == "success")' <<< "$RESULTS"
